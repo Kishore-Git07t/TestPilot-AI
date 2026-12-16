@@ -1,0 +1,31 @@
+# Local configuration and keys
+.env
+.env.*
+!.env.example
+application-local.*
+*.pem
+*.key
+*.p12
+*.jks
+.npmrc
+
+# Build outputs and local dependency caches
+target/
+*.class
+.m2/
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Editor and OS metadata
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
