@@ -1,6 +1,6 @@
 # Progress
 
-2026-12-16 · Phase 1 underway. Next milestone is 1.3, the test-only sample API.
+2026-12-16 · Phase 1 underway. Next milestone is 1.4, immutable manual test cases.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -11,8 +11,13 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 0C–D Documentation | Verified | Not Started | PowerShell checks passed for six nonempty Markdown files, local links, scope and security terms, all five statuses, six Phase 1 milestones and common credential patterns. Manual review confirmed scope separation and no secrets. |
 | 1.1 Backend | Verified | Not Started | On Windows, `.\mvnw.cmd --version` reported Maven 3.9.16 and Java 25.0.2. `.\mvnw.cmd -B -ntp test` loaded the Spring Boot 4.2.0 context. One test passed, zero failed, errored or skipped. Mockito emitted a dynamic agent warning. |
 | 1.2 Sample contract | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed both ItemsContractTests and TestPilotApplicationTests. Zero failures, errors or skips. The existing Mockito warning remains. |
-| 1.3–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
+| 1.3 Test-only sample API | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed all four tests with zero failures, errors or skips. The existing Mockito agent warning remains. |
+| 1.4–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
 | 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
+
+## Milestone 1.3 evidence
+
+ItemsFixtureTests sent real GETs to a temporary loopback listener with proxies and redirects disabled. Both responses matched the examples below in status, JSON content type and body. A separate test connected while the fixture was open and confirmed a new connection failed with ConnectException after close. This verifies the controlled fixture only. The general execution engine is still pending.
 
 ## Milestone 1.2 evidence
 

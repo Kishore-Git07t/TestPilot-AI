@@ -6,7 +6,7 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-Phase 1 includes a Spring Boot backend and a [sample OpenAPI contract](backend/src/test/resources/contracts/items.yaml) for `GET /items/{id}`. The tests check application startup and the documented 200 and 404 examples. No live sample endpoint, database or model integration exists yet.
+Phase 1 includes a Spring Boot backend, a [sample OpenAPI contract](backend/src/test/resources/contracts/items.yaml) and a [test-only HTTP server](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/ItemsFixture.java) for `GET /items/{id}`. The sample endpoint is available only during fixture tests.
 
 ## Getting oriented
 
@@ -15,7 +15,7 @@ Phase 1 includes a Spring Boot backend and a [sample OpenAPI contract](backend/s
 3. Follow the [Roadmap](ROADMAP.md) and check [Progress](PROGRESS.md) for evidence.
 4. Read [Agent instructions](AGENTS.md) before changing the workspace.
 
-## Run the backend test
+## Run the backend tests
 
 Use JDK 25. The wrapper downloads Maven 3.9.16 and dependencies on first use. Run these commands from the project root in a fresh PowerShell session to keep both caches inside the ignored project directory.
 
@@ -27,6 +27,6 @@ Set-Location backend
 .\mvnw.cmd test
 ```
 
-Spring Boot 4.2.0 configures Spring MVC for future REST endpoints. The test starter supplies JUnit and Spring's testing support. The test loads the application context without opening a listening port. A successful build confirms that Spring can assemble the application. HTTP behavior will be tested separately.
+The Spring Boot context test checks application startup without opening a port. Separate integration tests start a JDK HTTP server on a temporary port at `127.0.0.1`. They request item 1 (200, Notebook) and item 2 (404, Item not found), check the JSON responses and verify the listener closes. No separately running service is required.
 
 Later proposals include React, TypeScript and Vite with Node.js and npm for the dashboard, PostgreSQL with Spring Data JPA for storage and Spring Security for identity and access control. Docker is optional for isolation or deployment. The OpenAPI parser, schema validator, AI provider and orchestration approach remain open.
