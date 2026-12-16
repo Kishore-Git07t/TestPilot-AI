@@ -6,7 +6,7 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-Phase 1 starts with a Spring Boot backend and a context-load test. No test runner for external APIs, custom endpoints, database or model integration exists yet.
+Phase 1 includes a Spring Boot backend and a [sample OpenAPI contract](backend/src/test/resources/contracts/items.yaml) for `GET /items/{id}`. The tests check application startup and the documented 200 and 404 examples. No live sample endpoint, database or model integration exists yet.
 
 ## Getting oriented
 

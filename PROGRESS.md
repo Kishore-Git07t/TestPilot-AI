@@ -1,6 +1,6 @@
 # Progress
 
-2026-12-16 · Phase 1 underway. Next milestone is 1.2, the sample OpenAPI contract.
+2026-12-16 · Phase 1 underway. Next milestone is 1.3, the test-only sample API.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -10,8 +10,20 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 0B Plan | Verified | Not Started | ARCHITECTURE.md and ROADMAP.md cover boundaries, dependencies and measurable checks for 1.1–1.6. Decisions pending. |
 | 0C–D Documentation | Verified | Not Started | PowerShell checks passed for six nonempty Markdown files, local links, scope and security terms, all five statuses, six Phase 1 milestones and common credential patterns. Manual review confirmed scope separation and no secrets. |
 | 1.1 Backend | Verified | Not Started | On Windows, `.\mvnw.cmd --version` reported Maven 3.9.16 and Java 25.0.2. `.\mvnw.cmd -B -ntp test` loaded the Spring Boot 4.2.0 context. One test passed, zero failed, errored or skipped. Mockito emitted a dynamic agent warning. |
-| 1.2–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
+| 1.2 Sample contract | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed both ItemsContractTests and TestPilotApplicationTests. Zero failures, errors or skips. The existing Mockito warning remains. |
+| 1.3–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
 | 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
+
+## Milestone 1.2 evidence
+
+[items.yaml](backend/src/test/resources/contracts/items.yaml) declares a required integer path parameter for `GET /items/{id}`. The test checks the two JSON examples against the expected values and schema fields. This is a focused fixture check, not general OpenAPI validation. No HTTP requests were made by the tests.
+
+| Planned fixture request | Response in the contract | Required fields and example values |
+| --- | --- | --- |
+| GET /items/1 | 200 application/json | id (integer) = 1, name (string) = "Notebook" |
+| GET /items/2 | 404 application/json | message (string) = "Item not found" |
+
+On 2026-12-16 portable GitHub CLI 2.107.0 read Issue #1, posted a [bridge check](https://github.com/Kishore-Git07t/TestPilot-AI/issues/1#issuecomment-7759635614) and confirmed it by reading the comments again. The CLI is local to this workspace and requires authentication.
 
 ## Phase 0 inspection before Git initialization
 
