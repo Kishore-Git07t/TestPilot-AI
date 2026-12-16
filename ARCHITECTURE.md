@@ -2,7 +2,11 @@
 
 ## Established requirements
 
-The project brief fixes the separation of responsibilities. **AI generates. Code executes and verifies. AI investigates.** The model can propose tool calls and explain evidence. Trusted code owns parsing, permissions, HTTP, captured observations, verdicts, persistence and audit. No implementation choices have been approved yet.
+The project brief fixes the separation of responsibilities. **AI generates. Code executes and verifies. AI investigates.** The model can propose tool calls and explain evidence. Trusted code owns parsing, permissions, HTTP, captured observations, verdicts, persistence and audit.
+
+## Implemented foundation
+
+Milestone 1.1 uses JDK 25, Spring Boot 4.2.0, Spring MVC and Maven 3.9.16 via the wrapper. The base package is `io.github.kishoregit07t.testpilot`. See [Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) for compatibility.
 
 ## Proposed layout and decisions awaiting approval
 
@@ -22,7 +26,6 @@ frontend/
 ```
 
 - Start with one Spring Boot application organized by feature. In-process calls simplify debugging and testing. Shared process privileges limit isolation, so revisit a separate restricted runner before accepting untrusted network workloads.
-- Propose JDK 25 LTS and Spring Boot 4.2.0 with Maven 3.9.x pinned via wrapper. The installed JDK fits [Boot's Java 17–27 range and Maven 3.6.3+ requirement](https://docs.spring.io/spring-boot/system-requirements.html). Confirm the exact Maven release and cache paths before bootstrapping.
 - Use a test-only local fixture, Java HTTP client and in-memory cases for Phase 1. This avoids external dependencies at runtime but loses state between runs. Use only packages required by each milestone.
 - Later, consider PostgreSQL repositories within each owning module, React/TypeScript/Vite and an isolated runner. Review storage, authentication and deployment before adoption. Discuss OpenAI and Anthropic, structured output reliability, data handling, cost and direct tool calls versus a framework before selecting either provider or framework.
 

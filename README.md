@@ -6,7 +6,7 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-Phase 0 covers planning and environment inspection only. There is no application, build, database schema or test suite to run. Phase 1 awaits approval.
+Phase 1 starts with a Spring Boot backend and a context-load test. No test runner for external APIs, custom endpoints, database or model integration exists yet.
 
 ## Getting oriented
 
@@ -15,10 +15,18 @@ Phase 0 covers planning and environment inspection only. There is no application
 3. Follow the [Roadmap](ROADMAP.md) and check [Progress](PROGRESS.md) for evidence.
 4. Read [Agent instructions](AGENTS.md) before changing the workspace.
 
-## Proposed setup
+## Run the backend test
 
-Keep the checkout on E:. For the first backend milestone, use JDK 25, Spring Boot 4.2.0, Spring Web for HTTP endpoints, Spring Boot test support for automated checks and a Maven Wrapper for a consistent build. Git is recommended for version control. Check the local tools from PowerShell with `java --version`, `javac --version` and `git --version`. No installation or configuration is required to read these documents.
+Use JDK 25. The wrapper downloads Maven 3.9.16 and dependencies on first use. Run these commands from the project root in a fresh PowerShell session to keep both caches inside the ignored project directory.
 
-The wrapper would download Maven and dependencies on first use. Plan cache locations on E: before that download. No wrapper exists yet. See [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html) for compatibility.
+```powershell
+$env:MAVEN_USER_HOME = "$PWD\.m2"
+$env:MAVEN_OPTS = "-Dmaven.repo.local=$env:MAVEN_USER_HOME\repository"
+Set-Location backend
+.\mvnw.cmd --version
+.\mvnw.cmd test
+```
+
+Spring Boot 4.2.0 configures Spring MVC for future REST endpoints. The test starter supplies JUnit and Spring's testing support. The test loads the application context without opening a listening port. A successful build confirms that Spring can assemble the application. HTTP behavior will be tested separately.
 
 Later proposals include React, TypeScript and Vite with Node.js and npm for the dashboard, PostgreSQL with Spring Data JPA for storage and Spring Security for identity and access control. Docker is optional for isolation or deployment. The OpenAPI parser, schema validator, AI provider and orchestration approach remain open.
