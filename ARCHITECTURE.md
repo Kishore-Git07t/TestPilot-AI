@@ -27,6 +27,10 @@ StatusCheck derives the expected status from the case attached to the observatio
 
 The fixture tests separately check JSON examples. The prototype does not validate arbitrary responses against OpenAPI schemas.
 
+## Phase 2 catalog and planning
+
+ContractParser uses Jackson for JSON and SnakeYAML's safe constructor for YAML. It limits input, traversal and operation counts. No resolver opens network or file references. Projects keeps up to 12 projects per browser session. Planner validates structured output against the operation and fixture preconditions. Only a method and numeric status codes from the upload enter the Qwen prompt. LocalModel uses a fixed loopback Ollama endpoint, one active inference and a deadline. The user approved this model for local use with cloud disabled. There is no paid fallback or agent framework.
+
 ## Proposed layout and decisions awaiting approval
 
 Keep the six Markdown documents at the root. Add directories only as needed.

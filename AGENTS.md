@@ -4,7 +4,7 @@ Read PROJECT_CONTEXT.md, ARCHITECTURE.md, ROADMAP.md and PROGRESS.md first. Insp
 
 ## Workflow
 
-- Phase 1 is authorized. Work within one phase per task and prefer one measurable milestone at a time.
+- Work phase by phase with separate checks and reports. Use only free resources. No billing activity, cloud model calls, paid deployments or new subscriptions. The approved model is local Qwen 2.5 1.5B with Ollama cloud disabled.
 - Before implementation, explain the feature, why it matters, how it works, where it fits, affected files and verification plan in beginner-friendly terms.
 - Obtain approval for scope changes and major architectural decisions. Discuss provider and agent framework options before selection. Explain the purpose of every new dependency. Avoid speculative infrastructure.
 - Prefer E: for project files and caches. Inspect existing tools first. No global installs, environment changes or system-wide changes without approval.

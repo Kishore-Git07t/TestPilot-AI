@@ -6,7 +6,21 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-**Phase 1 is complete.** The prototype runs two manual cases against a [test-only HTTP server](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/ItemsFixture.java) for `GET /items/{id}`. The server exists only during the tests. The current verdict checks HTTP status. AI generation, schema assertions and user-configured targets are future work.
+**Phase 2** adds a session-local operation catalog and structured case planning. Run the backend with JDK 25 using `.\mvnw.cmd spring-boot:run` from backend after configuring the cache below. Use only synthetic, credential-free contracts.
+
+Send a raw UTF-8 JSON or YAML file (up to 256 KiB) as `application/octet-stream` to `POST /api/projects?name=Items`. Keep the session cookie, send `X-TestPilot: local`, and POST to `/api/projects/{id}/plan?operation=0&ai=true` for local Qwen or `ai=false` for the fixture template. GET `/api/projects` lists the session's projects. A nonempty review field means the proposal is quarantined.
+
+## Optional local inference
+
+With the already installed Qwen model, start Ollama in a separate PowerShell session. No API key or hosted service is used.
+
+```powershell
+$env:OLLAMA_NO_CLOUD = '1'
+$env:OLLAMA_HOST = '127.0.0.1:11439'
+ollama serve
+```
+
+Check the startup log for cloud disabled. To verify inference from backend, run `.\mvnw.cmd "-Dtest=LocalQwenIT" test`. Normal tests require no model.
 
 ## Follow one case
 
@@ -49,4 +63,4 @@ item-missing expected=404 actual=404 verdict=PASS
 
 The Spring Boot context test checks application startup without opening a port. Separate integration tests start a JDK HTTP server on a temporary port at `127.0.0.1`. They also verify the JSON examples, response limits, blocked requests and listener shutdown. No separately running service is required.
 
-Later proposals include React, TypeScript and Vite with Node.js and npm for the dashboard, PostgreSQL with Spring Data JPA for storage and Spring Security for identity and access control. Docker is optional for isolation or deployment. The OpenAPI parser, schema validator, AI provider and orchestration approach remain open.
+The local parser supports a subset of OpenAPI 3.0/3.1 and Swagger 2.0, including top-level local schema references. External references, YAML aliases, deeply nested documents and oversized inputs are rejected. Only the known items fixture has trusted test data.
