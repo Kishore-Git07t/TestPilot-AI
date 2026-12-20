@@ -1,6 +1,7 @@
 package io.github.kishoregit07t.testpilot.fixture;
 
 import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -11,8 +12,13 @@ public final class ItemsFixture implements AutoCloseable {
     private final HttpServer server;
 
     public ItemsFixture() throws IOException {
+        this(ItemsFixture::handle);
+    }
+
+    // Tests can vary the server's response without changing its bind address.
+    ItemsFixture(HttpHandler handler) throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/items/", ItemsFixture::handle);
+        server.createContext("/items/", handler);
         server.start();
     }
 

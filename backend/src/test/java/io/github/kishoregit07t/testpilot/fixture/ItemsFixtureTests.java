@@ -5,37 +5,32 @@ import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.Socket;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.test.json.JsonCompareMode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.json.JsonAssert.comparator;
 
 class ItemsFixtureTests {
     @Test
     void servesTheSeededItemAndMissingItem() throws IOException, InterruptedException {
-        try (var fixture = new ItemsFixture();
-             var client = HttpClient.newBuilder()
-                     .proxy(HttpClient.Builder.NO_PROXY)
-                     .followRedirects(HttpClient.Redirect.NEVER)
-                     .connectTimeout(Duration.ofSeconds(3))
-                     .build()) {
-            assertItem(client, fixture, 1, 200, "{\"id\":1,\"name\":\"Notebook\"}");
-            assertItem(client, fixture, 2, 404, "{\"message\":\"Item not found\"}");
+        try (var runner = new FixtureRunner()) {
+            assertItem(runner, ItemTestCase.CASES.getFirst(), 200, "{\"id\":1,\"name\":\"Notebook\"}");
+            assertItem(runner, ItemTestCase.CASES.getLast(), 404, "{\"message\":\"Item not found\"}");
         }
     }
 
-    private static void assertItem(HttpClient client, ItemsFixture fixture, int id,
-                                   int status, String expectedJson) throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(fixture.itemUri(id)).timeout(Duration.ofSeconds(5)).GET().build();
-        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        assertEquals(status, response.statusCode());
+    private static void assertItem(FixtureRunner runner, ItemTestCase testCase,
+                                   int status, String expectedJson) throws InterruptedException {
+        var observation = runner.execute(testCase);
+        assertEquals(testCase, observation.testCase());
+        assertTrue(observation.elapsed().isPositive());
+        var response = assertInstanceOf(Observation.Response.class, observation.outcome());
+        assertEquals(status, response.status());
         assertEquals("application/json", response.headers().firstValue("Content-Type").orElseThrow());
         comparator(JsonCompareMode.STRICT).assertIsMatch(expectedJson, response.body());
     }

@@ -1,6 +1,6 @@
 # Progress
 
-2026-12-20 · Phase 1 underway. Next milestone is 1.5, controlled HTTP execution.
+2026-12-20 · Phase 1 underway. Next milestone is 1.6, deterministic status checks.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -13,12 +13,17 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 1.2 Sample contract | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed both ItemsContractTests and TestPilotApplicationTests. Zero failures, errors or skips. The existing Mockito warning remains. |
 | 1.3 Test-only sample API | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed all four tests with zero failures, errors or skips. The existing Mockito agent warning remains. |
 | 1.4 Immutable manual cases | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed all 12 tests, including eight ItemTestCaseTests checks. Zero failures, errors or skips. The existing Mockito agent warning remains. |
-| 1.5–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
+| 1.5 Controlled execution | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed 17 tests with no failures, errors or skips. The existing Mockito warning remains. |
+| 1.6 Status checks | Not Started | Not Started | See ROADMAP.md for the mismatch and timeout checks |
+| 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
+
+## Milestone 1.5 evidence
+
+From backend, `.\mvnw.cmd -o -B -ntp "-Dtest=FixtureRunnerTests,ItemsFixtureTests" test` passed seven focused tests. The two approved requests produced 200 and 404 with the expected JSON content type, bodies and positive elapsed times. A changed path produced zero requests. A repeated case and a redirect produced no additional requests. A stalled body timed out after headers. A chunked body of 4,096 bytes succeeded and 4,097 bytes yielded IO_ERROR.
 
 ## Milestone 1.4 evidence
 
-The immutable list contains `item-found` (GET item 1, expected 200) and `item-missing` (GET item 2, expected 404). Both source references resolved to the corresponding response in items.yaml. Tests rejected list mutation, a blank ID, absent or mismatched references, an undocumented status and POST. The cases carry no target URL. The fixture tests still exercise HTTP separately.
-| 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
+The immutable list contains `item-found` (GET item 1, expected 200) and `item-missing` (GET item 2, expected 404). Both source references resolved to the corresponding response in items.yaml. Tests rejected list mutation, a blank ID, absent or mismatched references, an undocumented status and POST. The cases carry no target URL.
 
 ## Milestone 1.3 evidence
 

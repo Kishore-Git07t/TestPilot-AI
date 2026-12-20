@@ -8,6 +8,12 @@ The project brief fixes the separation of responsibilities. **AI generates. Code
 
 Milestone 1.1 uses JDK 25, Spring Boot 4.2.0, Spring MVC and Maven 3.9.16 via the wrapper. The base package is `io.github.kishoregit07t.testpilot`. See [Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) for compatibility.
 
+## Phase 1 execution boundary
+
+The prototype lives in the backend's test sources. A new FixtureRunner owns a temporary ItemsFixture bound to 127.0.0.1. It accepts only the two immutable ItemTestCase values, runs them serially and removes each from its remaining budget before sending. Only the fixture builds the URI. An altered or repeated case yields BLOCKED without a request.
+
+The JDK HTTP client uses GET with proxies and redirects disabled. A three-second connection limit and five-second request deadline bound the normal run, including reading the body. The client limits each body to 4,096 bytes during transfer. An Observation carries the case and elapsed time. A complete Response contains the status, headers and UTF-8 body. A timeout yields TIMEOUT. Other I/O failures, including an oversized body, yield IO_ERROR without retaining partial data or exception messages. Closing the runner stops the fixture and client.
+
 ## Proposed layout and decisions awaiting approval
 
 Keep the six Markdown documents at the root. Add directories only as needed.
@@ -26,7 +32,7 @@ frontend/
 ```
 
 - Start with one Spring Boot application organized by feature. In-process calls simplify debugging and testing. Shared process privileges limit isolation, so revisit a separate restricted runner before accepting untrusted network workloads.
-- Use a test-only local fixture, Java HTTP client and in-memory cases for Phase 1. This avoids external dependencies at runtime but loses state between runs. Use only packages required by each milestone.
+- Keep Phase 1 observations in memory. They expire with the test run. Use only packages required by each milestone.
 - Later, consider PostgreSQL repositories within each owning module, React/TypeScript/Vite and an isolated runner. Review storage, authentication and deployment before adoption. Discuss OpenAI and Anthropic, structured output reliability, data handling, cost and direct tool calls versus a framework before selecting either provider or framework.
 
 ## Proposed flow
