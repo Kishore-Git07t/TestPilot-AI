@@ -8,6 +8,8 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 Phase 1 includes a Spring Boot backend, a [sample OpenAPI contract](backend/src/test/resources/contracts/items.yaml) and a [test-only HTTP server](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/ItemsFixture.java) for `GET /items/{id}`. The sample endpoint is available only during fixture tests.
 
+The [manual cases](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/ItemTestCase.java) describe two GET requests. Item 1 should return 200 and item 2 should return 404. Each immutable case cites its response in the contract. The fixture controls the destination. Running these cases through a shared HTTP executor is the next milestone.
+
 ## Getting oriented
 
 1. Read [Project context](PROJECT_CONTEXT.md) for the intended workflow and MVP.

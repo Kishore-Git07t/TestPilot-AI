@@ -1,6 +1,6 @@
 # Progress
 
-2026-12-16 · Phase 1 underway. Next milestone is 1.4, immutable manual test cases.
+2026-12-20 · Phase 1 underway. Next milestone is 1.5, controlled HTTP execution.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -12,7 +12,12 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 1.1 Backend | Verified | Not Started | On Windows, `.\mvnw.cmd --version` reported Maven 3.9.16 and Java 25.0.2. `.\mvnw.cmd -B -ntp test` loaded the Spring Boot 4.2.0 context. One test passed, zero failed, errored or skipped. Mockito emitted a dynamic agent warning. |
 | 1.2 Sample contract | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed both ItemsContractTests and TestPilotApplicationTests. Zero failures, errors or skips. The existing Mockito warning remains. |
 | 1.3 Test-only sample API | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed all four tests with zero failures, errors or skips. The existing Mockito agent warning remains. |
-| 1.4–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
+| 1.4 Immutable manual cases | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed all 12 tests, including eight ItemTestCaseTests checks. Zero failures, errors or skips. The existing Mockito agent warning remains. |
+| 1.5–1.6 Prototype | Not Started | Not Started | See ROADMAP.md for individual checks |
+
+## Milestone 1.4 evidence
+
+The immutable list contains `item-found` (GET item 1, expected 200) and `item-missing` (GET item 2, expected 404). Both source references resolved to the corresponding response in items.yaml. Tests rejected list mutation, a blank ID, absent or mismatched references, an undocumented status and POST. The cases carry no target URL. The fixture tests still exercise HTTP separately.
 | 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
 
 ## Milestone 1.3 evidence
