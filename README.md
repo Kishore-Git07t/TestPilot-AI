@@ -10,6 +10,8 @@ Use the local React dashboard to inspect operations, generate a plan, run it aga
 
 **Execution scope** is limited to two GET cases against the built-in items fixture. Other operations can be inspected. Uploaded server URLs are never used as targets.
 
+The [Phase 7 local test suite](docs/BROADER-APIS.md) runs six additional operations on temporary Orders and Reports services. It tests writes, bearer permissions and malformed responses outside the dashboard. Run it without a database, account or cloud model.
+
 [Evaluation and demo](docs/EVALUATION.md) · [Architecture diagram](ARCHITECTURE.md) · [Verification history](PROGRESS.md)
 
 ![TestPilot dashboard with the two sample cases ready to run](docs/workspace.png)

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 
-import io.github.kishoregit07t.testpilot.assertion.SchemaCheck;
+import io.github.kishoregit07t.testpilot.assertion.ResponseCheck;
 import io.github.kishoregit07t.testpilot.assertion.StatusCheck;
 import io.github.kishoregit07t.testpilot.execution.Run.Finding;
 import io.github.kishoregit07t.testpilot.fixture.FixtureRunner;
@@ -18,14 +18,12 @@ import io.github.kishoregit07t.testpilot.planning.Planner.Scenario;
 import io.github.kishoregit07t.testpilot.project.Projects.Project;
 import io.github.kishoregit07t.testpilot.spec.Contract.Operation;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class ExecutionService {
     public enum Target { LOCAL, LOCAL_DEFECT }
     private final RunRepository runs;
     private final Semaphore slot = new Semaphore(1);
-    private final JsonMapper json = new JsonMapper();
 
     public ExecutionService(RunRepository runs) {
         this.runs = runs;
@@ -68,25 +66,10 @@ public class ExecutionService {
                     observation.outcome().toString());
         }
         var contentType = response.headers().firstValue("Content-Type").orElse("");
-        var schema = op.responses().get(scenario.expected());
-        var result = SchemaCheck.check(schema, json.readTree(response.body()));
-        String verdict = check.verdict().name();
-        String reason = "Status differs";
-        if (check.verdict() == StatusCheck.Verdict.PASS) {
-            verdict = switch (result) {
-                case MATCH, NOT_DOCUMENTED -> "PASS";
-                case MISMATCH -> "FAIL";
-                case UNSUPPORTED -> "UNVERIFIED";
-            };
-            reason = switch (result) {
-                case MATCH -> "Status and schema match";
-                case MISMATCH -> "Schema differs";
-                case NOT_DOCUMENTED -> "Status only";
-                case UNSUPPORTED -> "Unsupported schema constraint";
-            };
-        }
+        var result = ResponseCheck.evaluate(op, scenario.expected(), response.status(), contentType, response.body());
         // Only the built-in fixture's synthetic JSON and content type are retained.
-        return new Finding(scenario, response.status(), contentType, response.body(), micros,
-                result.name(), verdict, reason);
+        String evidence = result.schema().equals("MISMATCH") ? "" : response.body();
+        return new Finding(scenario, response.status(), contentType, evidence, micros,
+                result.schema(), result.verdict(), result.reason());
     }
 }

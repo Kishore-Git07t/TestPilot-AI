@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 6 for the local items workspace. See the [evaluation and demo](docs/EVALUATION.md) for measured scope.
+Verified through Phase 7 for the local workspace and test-only APIs. See the [Items demo](docs/EVALUATION.md) and [broader evaluation](docs/BROADER-APIS.md) for measured scope.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -20,6 +20,22 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 4 | Verified | Not Started | 2026-12-20 · Offline Maven -Dtest=*Tests,LocalQwenIT passed 34 tests. Real local Qwen produced two tool calls and a structured suggestion on a recorded failure. Verified rejected replay, extra parameters and unauthorized tools, excluded raw bodies and unchanged FAIL. |
 | 5 | Verified | Not Started | 2026-12-20 · npm run build succeeded. Offline Maven with -Dtest=*Tests,DashboardIT and local Qwen passed 33/33. DatabaseIT separately passed 2/2 on a disposable PostgreSQL 18 cluster. |
 | 6 | Verified | Not Started | 2026-12-20 · Offline Maven with *Tests,LocalQwenIT,EvaluationIT,DashboardIT passed 39/39. Packaging passed the default 35/35. Replayed the resulting JAR in headless Chrome. |
+| 7.1–7.3 | Verified | Not Started | 2026-12-20 · Two additional local contracts, 6/6 operations exercised, 11/11 faults detected, 0/12 false alarms and 24/24 guided model proposals replayed. |
+
+## Phase 7 evidence
+
+On 2026-12-20 the combined command below passed **57/57** with no errors, failures or skips, including the Chrome dashboard and installed Qwen with cloud disabled. The offline package command passed **52/52** default tests. These totals overlap. PostgreSQL was outside this check. Commands ran from backend with the project cache and TESTPILOT_LIVE_QWEN=1 for the combined run.
+
+```powershell
+.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=*Tests,LocalQwenIT,EvaluationIT,BroaderQwenIT,DashboardIT" test
+.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" package
+```
+
+- **7.1** The YAML Orders and JSON Reports fixtures exercised all six operations with temporary local HTTP servers. Read-back confirmed persistent updates within a test, duplicate rejection, preserved lines after PATCH, deletion and isolation. Missing and invalid identities returned 401, a guest received 403 and a reader received 200.
+- **7.2** The shared ResponseCheck caught all 11 labeled faults. The original runner passed stalled-body, size and redirect checks. All 12 new dashboard template cases were blocked. A PowerShell ZIP inspection found ResponseCheck in the packaged JAR and no Phase 7 fixture classes or contracts.
+- **7.3** Two Qwen rounds yielded one distinct plan per operation. All 24 proposed input/status pairs matched their labels and replayed. Four manually altered suggestions failed validation. The evaluation covers fixed preconditions and opaque test identities. It does not establish general API reliability or JWT support.
+
+The first two sandboxed Java launchers stalled before Maven output and were stopped. The offline retry outside that sandbox passed 24/24 focused tests before the final proposal rejection check was added. The combined run emitted a Surefire native stream warning from the browser's “Dashboard replay passed” message. The existing Mockito agent and deprecated JsonAssert warnings remain. No new dependencies, model downloads or external API targets were needed. The temporary model listener was closed after verification.
 
 ## Phase 6 evidence
 

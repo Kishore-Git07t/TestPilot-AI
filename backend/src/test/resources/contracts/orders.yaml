@@ -1,0 +1,112 @@
+openapi: 3.0.3
+info: {title: Disposable orders, version: '1.0'}
+paths:
+  /orders:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Order'}
+      responses:
+        '201':
+          description: Created the first order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '400':
+          description: Invalid order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: Already exists
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /orders/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    get:
+      responses:
+        '200':
+          description: Stored order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '404':
+          description: Missing order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    put:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Order'}
+      responses:
+        '200':
+          description: Replaced existing order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '404':
+          description: Missing order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    patch:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [state]
+              additionalProperties: false
+              properties:
+                state: {type: string, enum: [new, shipped]}
+      responses:
+        '200':
+          description: Updated state only
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '404':
+          description: Missing order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      responses:
+        '204': {description: Removed existing order}
+        '404':
+          description: Missing order
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, state, lines]
+      additionalProperties: false
+      properties:
+        id: {type: integer, enum: [1]}
+        state: {type: string, enum: [new, shipped]}
+        lines:
+          type: array
+          items:
+            type: object
+            required: [sku, quantity]
+            additionalProperties: false
+            properties:
+              sku: {type: string}
+              quantity: {type: integer}
+    Error:
+      type: object
+      required: [message]
+      additionalProperties: false
+      properties:
+        message: {type: string}

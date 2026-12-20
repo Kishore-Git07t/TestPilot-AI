@@ -1,0 +1,63 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Private reports", "version": "1.0"},
+  "security": [{"localBearer": []}],
+  "paths": {
+    "/reports": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "A reader can see reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["rows", "next"],
+                  "properties": {
+                    "next": {"type": "string", "nullable": true},
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["region", "total"],
+                        "properties": {
+                          "region": {"type": "string", "enum": ["north", "south"]},
+                          "total": {"type": "number"}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Absent or invalid identity",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          },
+          "403": {
+            "description": "Authenticated without read permission",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          },
+          "500": {
+            "description": "Service failure",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"localBearer": {"type": "http", "scheme": "bearer"}},
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["message"],
+        "properties": {"message": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ flowchart LR
     P <-->|structured proposals| Q[Local Qwen]
     P -->|reviewed cases| E[ExecutionService]
     E <-->|two bounded GETs| F[Loopback fixture]
-    E --> A[Status and schema checks]
+    E --> A[ResponseCheck]
     A --> R[(Session or PostgreSQL)]
     R --> UI
     R -->|failed result| I[Investigator]
@@ -61,6 +61,14 @@ The investigator accepts a failed result in the current session. Qwen chooses th
 Spring Boot serves a Vite-built React and TypeScript dashboard from the same origin. Lucide supplies bundled icons. Playwright Core drives installed Chrome for the opt-in browser test. The browser imports synthetic contracts, selects a project and an operation, and requests planning or execution. History remembers the operation that ran. Switching projects resets the simulation to the healthy target. Exported reports contain synthetic observations.
 
 Session mode isolates projects and results by browser session. A local access key is optional here. The opt-in PostgreSQL profile uses JDBC and a single shared owner key. It validates the key before API access and rotates the session ID when unlocking. The Projects and RunRepository implementations save JSON records with prepared statements. A project deletion cascades to its runs. The database returns the newest 100 runs per project and does not automatically purge older rows. This local profile does not provide separate accounts or team roles.
+
+## Phase 7 local test boundary
+
+ExecutionService and the [broader API tests](docs/BROADER-APIS.md) share ResponseCheck for completed HTTP responses. It compares the status with a documented expectation and applies SchemaCheck to strict JSON. With a JSON schema, an empty body, wrong media type, duplicate keys, trailing data or malformed JSON produces a failure. Schema mismatches omit the body from stored findings. A 204 must be empty. A missing schema still permits a status-only verdict. A transport error has no completed response and stays outside this check.
+
+The Orders and Reports routes live under test sources only. LocalApis binds a fresh loopback port, owns an in-memory record and ephemeral reader and guest identities, and stops on close. Its client issues at most 24 sequential calls per instance from a closed list, without redirects or proxies. Connection, request and overall waits are bounded at 2, 3 and 4 seconds respectively. Responses are capped at 4,096 bytes. No response headers except content type are passed to the checks.
+
+ApiExamples owns the preconditions and labels. BroaderQwenIT sends only fixed scenario descriptions, the HTTP method and documented status numbers to LocalModel. The model cannot choose a host, request body, credential, method or path. Each accepted proposal replays a predeclared example against fresh state. The dashboard and its Planner retain the original two-case Items policy.
 
 ## Proposed extensions
 
