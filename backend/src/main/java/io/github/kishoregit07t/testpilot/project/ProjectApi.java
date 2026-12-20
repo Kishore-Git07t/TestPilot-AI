@@ -32,6 +32,11 @@ public class ProjectApi {
         return projects.all();
     }
 
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable UUID id) {
+        projects.delete(id);
+    }
+
     @PostMapping("/{id}/plan")
     public Project plan(@PathVariable UUID id, @RequestParam int operation, @RequestParam boolean ai) {
         var project = projects.get(id);

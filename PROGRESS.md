@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 4.
+Verified through Phase 5.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -18,7 +18,14 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 2 | Verified | Not Started | 2026-12-20 · Offline Maven test with -Dtest=*Tests,LocalQwenIT passed 27 checks, including two live Qwen proposals, malformed and remote references, matching catalogs and quarantine. WorkspaceTests separately passed upload, planning and session isolation. Initial duplicate Ollama start detected the occupied port. Reused the verified cloud-disabled process. |
 | 3 | Verified | Not Started | 2026-12-20 · Offline Maven suite passed 30 tests. Checked JSON mismatch and unsupported constraints, status errors, zero-send blocks, redirects, time and byte limits, single-run permit, session history lookup and cross-session denial. |
 | 4 | Verified | Not Started | 2026-12-20 · Offline Maven -Dtest=*Tests,LocalQwenIT passed 34 tests. Real local Qwen produced two tool calls and a structured suggestion on a recorded failure. Verified rejected replay, extra parameters and unauthorized tools, excluded raw bodies and unchanged FAIL. |
-| 5–6 | Not Started | Not Started | Pending |
+| 5 | Verified | Not Started | 2026-12-20 · npm run build succeeded. Offline Maven with -Dtest=*Tests,DashboardIT and local Qwen passed 33/33. DatabaseIT separately passed 2/2 on a disposable PostgreSQL 18 cluster. |
+| 6 | Not Started | Not Started | Labeled evaluation and portfolio documentation |
+
+## Phase 5 evidence
+
+Headless Chrome tested the healthy and defect targets, model-generated cases, an investigation, history, JSON download, import, project removal and a 390 px viewport. The initial replay found that the defect target carried over to a different project. Project selection now resets it. The temporary Ollama process had stopped before a rerun and was restarted with cloud disabled.
+
+The database tests checked unauthorized access, recovery after restarting Spring, retrieval by project and run ID, denial across projects and cascading deletion. The initial setup rejected a password via stdin and a command name conflicted with an Oracle utility. The successful setup used a short-lived private input file and PostgreSQL's explicit createdb executable. The isolated cluster was removed afterward.
 
 ## Milestone 1.6 evidence
 

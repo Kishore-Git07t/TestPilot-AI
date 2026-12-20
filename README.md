@@ -6,7 +6,35 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-**Phase 4** supports planning, executing and investigating cases on a built-in loopback service. Run the backend with JDK 25 using `.\mvnw.cmd spring-boot:run` from backend after configuring the cache below. Use only synthetic, credential-free contracts.
+Use the local React dashboard to inspect operations, generate a plan, run it against a controlled items service, investigate failures and export JSON. A fresh workspace loads a sample project. Use only synthetic, credential-free contracts. No billing account or hosted model is required.
+
+## Run the dashboard
+
+Use JDK 25, Node 22.19 and npm 10 or compatible versions. Start in the repository root in a fresh PowerShell session. The first build downloads open-source dependencies. Vite compiles TypeScript and React assets into frontend/dist. Maven packages them with Spring Boot.
+
+```powershell
+$env:npm_config_cache = "$PWD\.m2\npm"
+$env:MAVEN_USER_HOME = "$PWD\.m2"
+$env:MAVEN_OPTS = "-Dmaven.repo.local=$env:MAVEN_USER_HOME\repository"
+Set-Location frontend
+npm.cmd ci --ignore-scripts --no-audit --no-fund
+npm.cmd run build
+Set-Location ..\backend
+.\mvnw.cmd package
+java -jar target\testpilot-ai-0.0.1-SNAPSHOT.jar
+```
+
+Open [the local workspace](http://127.0.0.1:8080). Start with **Run tests**, switch to **Simulated defect**, then run again. Expand a row for evidence. History retains the last 100 runs in the browser session. **Generate with Qwen** and **Investigate failure** require the optional local model below. Stop the server with Ctrl+C.
+
+With Chrome installed, run `.\mvnw.cmd "-Dtest=DashboardIT" test` from backend after building the frontend. Set `TESTPILOT_LIVE_QWEN=1` in the test session to include local inference.
+
+## Optional local database
+
+The default mode needs no database. The single-owner `postgres` profile requires a dedicated database named `testpilot` on 127.0.0.1. Provide `TESTPILOT_PG_USER`, `TESTPILOT_PG_PASSWORD`, an optional `TESTPILOT_PG_PORT` (default 5432) and a random `TESTPILOT_ACCESS_KEY` of at least 32 characters through private process configuration. Start the JAR with `--spring.profiles.active=postgres`. Enter the workspace key when prompted. Keep this service on loopback.
+
+This profile creates tp_projects and tp_runs. It stores the operation catalog, plans and synthetic run evidence. All unlocked sessions share the same owner workspace. Deleting a project deletes its stored runs. Never use a shared or production database for verification. DatabaseIT requires an isolated disposable database and an explicit `TESTPILOT_DB_TEST=disposable` marker.
+
+## Local API
 
 Send a raw UTF-8 JSON or YAML file (up to 256 KiB) as `application/octet-stream` to `POST /api/projects?name=Items`. Keep the session cookie, send `X-TestPilot: local`, and POST to `/api/projects/{id}/plan?operation=0&ai=true` for local Qwen or `ai=false` for the fixture template. GET `/api/projects` lists the session's projects. A nonempty review field means the proposal is quarantined.
 
@@ -29,9 +57,9 @@ Check the startup log for cloud disabled. To verify inference from backend, run 
 ## Follow one case
 
 1. The [OpenAPI contract](backend/src/test/resources/contracts/items.yaml) documents a 404 for a missing item.
-2. The [manual case](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/ItemTestCase.java) selects item 2, which is absent from the fixture, and cites the contract's 404 response.
-3. The [fixture runner](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/FixtureRunner.java) sends the GET once and records an [observation](backend/src/test/java/io/github/kishoregit07t/testpilot/fixture/Observation.java) with elapsed time and the response or problem.
-4. The [status check](backend/src/test/java/io/github/kishoregit07t/testpilot/assertion/StatusCheck.java) compares the received status with 404. A 404 passes. A 200 fails. A timeout produces an execution error because there is no completed response to compare.
+2. The [manual case](backend/src/main/java/io/github/kishoregit07t/testpilot/fixture/ItemTestCase.java) selects item 2, which is absent from the fixture, and cites the contract's 404 response.
+3. The [fixture runner](backend/src/main/java/io/github/kishoregit07t/testpilot/fixture/FixtureRunner.java) sends the GET once and records an [observation](backend/src/main/java/io/github/kishoregit07t/testpilot/fixture/Observation.java) with elapsed time and the response or problem.
+4. The [status check](backend/src/main/java/io/github/kishoregit07t/testpilot/assertion/StatusCheck.java) compares the received status with 404. A 404 passes. A 200 fails. A timeout produces an execution error because there is no completed response to compare.
 
 ## Getting oriented
 

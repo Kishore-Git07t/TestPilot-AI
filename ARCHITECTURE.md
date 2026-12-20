@@ -41,7 +41,13 @@ SchemaCheck covers object fields, required keys, additional property flags, arra
 
 The investigator accepts a failed result in the current session. Qwen chooses the order of inspect_status and inspect_schema through schema-constrained tool calls. Java removes each tool after use and rejects unknown tools, repeated calls and extra arguments. Only derived facts enter the next prompt. A third and final generation can suggest a cause and next check. This read-only loop cannot issue requests to test targets or alter stored observations.
 
-## Proposed layout and decisions awaiting approval
+## Phase 5 dashboard and storage
+
+Spring Boot serves a Vite-built React and TypeScript dashboard from the same origin. Lucide supplies bundled icons. Playwright Core drives installed Chrome for the opt-in browser test. The browser imports synthetic contracts, selects a project and an operation, and requests planning or execution. History remembers the operation that ran. Switching projects resets the simulation to the healthy target. Exported reports contain synthetic observations.
+
+Session mode isolates projects and results by browser session. A local access key is optional here. The opt-in PostgreSQL profile uses JDBC and a single shared owner key. It validates the key before API access and rotates the session ID when unlocking. The Projects and RunRepository implementations save JSON records with prepared statements. A project deletion cascades to its runs. The database returns the newest 100 runs per project and does not automatically purge older rows. This local profile does not provide separate accounts or team roles.
+
+## Proposed extensions
 
 Keep the six Markdown documents at the root. Add directories only as needed.
 
@@ -60,7 +66,7 @@ frontend/
 
 - Start with one Spring Boot application organized by feature. In-process calls simplify debugging and testing. Shared process privileges limit isolation, so revisit a separate restricted runner before accepting untrusted network workloads.
 - Keep Phase 1 observations in memory. They expire with the test run. Use only packages required by each milestone.
-- Later, consider PostgreSQL repositories within each owning module, React/TypeScript/Vite and an isolated runner. Review storage, authentication and deployment before adoption. Discuss OpenAI and Anthropic, structured output reliability, data handling, cost and direct tool calls versus a framework before selecting either provider or framework.
+- Review stronger isolation and identity requirements before any shared deployment. No hosted provider or cloud deployment is configured.
 
 ## Proposed flow
 

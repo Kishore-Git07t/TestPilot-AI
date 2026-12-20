@@ -17,11 +17,20 @@ public class Projects {
     private final Map<UUID, Project> entries = new LinkedHashMap<>();
 
     public synchronized Project create(String name, Contract contract) {
-        if (!name.matches("[\\p{L}0-9 ._-]{1,60}") || name.isBlank() || entries.size() >= 12)
-            throw new IllegalArgumentException();
-        var project = new Project(UUID.randomUUID(), name.strip(), contract, -1, List.of());
+        var project = newProject(name, contract);
+        if (entries.size() >= 12) throw new IllegalArgumentException();
         entries.put(project.id(), project);
         return project;
+    }
+
+    protected Project newProject(String name, Contract contract) {
+        if (!name.matches("[\\p{L}0-9 ._-]{1,60}") || name.isBlank())
+            throw new IllegalArgumentException();
+        return new Project(UUID.randomUUID(), name.strip(), contract, -1, List.of());
+    }
+
+    public synchronized void delete(UUID id) {
+        if (entries.remove(id) == null) throw new NoSuchElementException();
     }
 
     public synchronized Project get(UUID id) {

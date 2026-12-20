@@ -39,7 +39,7 @@ public class ExecutionService {
         try (var runner = new FixtureRunner(target == Target.LOCAL_DEFECT)) {
             var op = project.contract().operations().get(project.operation());
             for (var scenario : project.scenarios()) findings.add(observe(op, scenario, runner));
-            var run = new Run(UUID.randomUUID(), project.id(), started, target.name(), List.copyOf(findings));
+            var run = new Run(UUID.randomUUID(), project.id(), started, target.name(), project.operation(), List.copyOf(findings));
             runs.save(run);
             return run;
         } catch (IOException ex) {
