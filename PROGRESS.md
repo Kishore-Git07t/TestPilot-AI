@@ -1,6 +1,6 @@
 # Progress
 
-2026-12-20 · Phase 1 underway. Next milestone is 1.6, deterministic status checks.
+2026-12-20 · Phase 1 complete. Milestones 1.1 through 1.6 are verified. Phase 2 awaits approval.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -14,8 +14,22 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 1.3 Test-only sample API | Verified | Not Started | On 2026-12-16, `.\mvnw.cmd -o -B -ntp test` in backend passed all four tests with zero failures, errors or skips. The existing Mockito agent warning remains. |
 | 1.4 Immutable manual cases | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed all 12 tests, including eight ItemTestCaseTests checks. Zero failures, errors or skips. The existing Mockito agent warning remains. |
 | 1.5 Controlled execution | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed 17 tests with no failures, errors or skips. The existing Mockito warning remains. |
-| 1.6 Status checks | Not Started | Not Started | See ROADMAP.md for the mismatch and timeout checks |
+| 1.6 Status checks | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed all 22 tests with zero failures, errors or skips. The existing Mockito dynamic agent warning remains. |
 | 2–6 | Not Started | Not Started | No implementation or learner demonstration recorded |
+
+## Milestone 1.6 evidence
+
+From backend, `.\mvnw.cmd -o -B -ntp "-Dtest=PhaseOneTests,StatusCheckTests" test` passed all five focused tests. The end-to-end run sent two GETs to the temporary fixture. The remaining tests supplied synthetic observations without making requests.
+
+| Case or simulated outcome | Expected status | Actual status | Verified verdict |
+| --- | --- | --- | --- |
+| item-found | 200 | 200 | PASS |
+| item-missing | 404 | 404 | PASS |
+| Deliberate mismatch for item-missing | 404 | 200 | FAIL |
+| Timeout or I/O error | 404 | Unavailable | EXECUTION_ERROR |
+| Blocked case | 404 | Unavailable | BLOCKED |
+
+The mismatch test passed because the status check correctly reported FAIL. The [demo instructions](README.md) reproduce the two real observations. The prototype verifies status only and accepts no external targets.
 
 ## Milestone 1.5 evidence
 

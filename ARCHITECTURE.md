@@ -14,6 +14,19 @@ The prototype lives in the backend's test sources. A new FixtureRunner owns a te
 
 The JDK HTTP client uses GET with proxies and redirects disabled. A three-second connection limit and five-second request deadline bound the normal run, including reading the body. The client limits each body to 4,096 bytes during transfer. An Observation carries the case and elapsed time. A complete Response contains the status, headers and UTF-8 body. A timeout yields TIMEOUT. Other I/O failures, including an oversized body, yield IO_ERROR without retaining partial data or exception messages. Closing the runner stops the fixture and client.
 
+## Phase 1 status verification
+
+StatusCheck derives the expected status from the case attached to the observation. It performs no network or model calls. Only a complete response supplies an actual status. PhaseOneTests runs the two cases end to end and prints the case ID, expected and actual statuses and verdict. Response bodies and headers stay out of that summary.
+
+| Evidence | Verdict | Example |
+| --- | --- | --- |
+| Response matches the expected status | PASS | Missing item returns 404 |
+| Response differs from the expected status | FAIL | Missing item returns 200 |
+| TIMEOUT or IO_ERROR | EXECUTION_ERROR | The server sends headers but stalls during the body |
+| BLOCKED | BLOCKED | A changed item ID is rejected before sending |
+
+The fixture tests separately check JSON examples. The prototype does not validate arbitrary responses against OpenAPI schemas.
+
 ## Proposed layout and decisions awaiting approval
 
 Keep the six Markdown documents at the root. Add directories only as needed.
