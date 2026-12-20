@@ -4,13 +4,28 @@
 
 The project brief fixes the separation of responsibilities. **AI generates. Code executes and verifies. AI investigates.** The model can propose tool calls and explain evidence. Trusted code owns parsing, permissions, HTTP, captured observations, verdicts, persistence and audit.
 
+```mermaid
+flowchart LR
+    UI[React workspace] -->|upload| C[ContractParser]
+    C --> P[Planner]
+    P <-->|structured proposals| Q[Local Qwen]
+    P -->|reviewed cases| E[ExecutionService]
+    E <-->|two bounded GETs| F[Loopback fixture]
+    E --> A[Status and schema checks]
+    A --> R[(Session or PostgreSQL)]
+    R --> UI
+    R -->|failed result| I[Investigator]
+    I <-->|two read-only tools| Q
+    I -->|evidence and hypothesis| UI
+```
+
 ## Implemented foundation
 
 Milestone 1.1 uses JDK 25, Spring Boot 4.2.0, Spring MVC and Maven 3.9.16 via the wrapper. The base package is `io.github.kishoregit07t.testpilot`. See [Boot requirements](https://docs.spring.io/spring-boot/system-requirements.html) for compatibility.
 
 ## Phase 1 execution boundary
 
-The prototype lives in the backend's test sources. A new FixtureRunner owns a temporary ItemsFixture bound to 127.0.0.1. It accepts only the two immutable ItemTestCase values, runs them serially and removes each from its remaining budget before sending. Only the fixture builds the URI. An altered or repeated case yields BLOCKED without a request.
+The original test prototype became the shared runner in Phase 3. A new FixtureRunner owns a temporary ItemsFixture bound to 127.0.0.1. It accepts only the two immutable ItemTestCase values, runs them serially and removes each from its remaining budget before sending. Only the fixture builds the URI. An altered or repeated case yields BLOCKED without a request.
 
 The JDK HTTP client uses GET with proxies and redirects disabled. A three-second connection limit and five-second request deadline bound the normal run, including reading the body. The client limits each body to 4,096 bytes during transfer. An Observation carries the case and elapsed time. A complete Response contains the status, headers and UTF-8 body. A timeout yields TIMEOUT. Other I/O failures, including an oversized body, yield IO_ERROR without retaining partial data or exception messages. Closing the runner stops the fixture and client.
 

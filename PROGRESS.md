@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 5.
+Verified through Phase 6 for the local items workspace. See the [evaluation and demo](docs/EVALUATION.md) for measured scope.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -19,7 +19,13 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 3 | Verified | Not Started | 2026-12-20 · Offline Maven suite passed 30 tests. Checked JSON mismatch and unsupported constraints, status errors, zero-send blocks, redirects, time and byte limits, single-run permit, session history lookup and cross-session denial. |
 | 4 | Verified | Not Started | 2026-12-20 · Offline Maven -Dtest=*Tests,LocalQwenIT passed 34 tests. Real local Qwen produced two tool calls and a structured suggestion on a recorded failure. Verified rejected replay, extra parameters and unauthorized tools, excluded raw bodies and unchanged FAIL. |
 | 5 | Verified | Not Started | 2026-12-20 · npm run build succeeded. Offline Maven with -Dtest=*Tests,DashboardIT and local Qwen passed 33/33. DatabaseIT separately passed 2/2 on a disposable PostgreSQL 18 cluster. |
-| 6 | Not Started | Not Started | Labeled evaluation and portfolio documentation |
+| 6 | Verified | Not Started | 2026-12-20 · Offline Maven with *Tests,LocalQwenIT,EvaluationIT,DashboardIT passed 39/39. Packaging passed the default 35/35. Replayed the resulting JAR in headless Chrome. |
+
+## Phase 6 evidence
+
+Three local generations yielded 6/6 supported proposals and one distinct plan. On the small labeled fixture, 6/6 injected faults were detected and 0/12 clean observations raised alarms. One of three catalog operations was eligible and exercised. All four off-policy cases were blocked. The model received documented status options without being given the correct mapping. See [EvaluationIT](backend/src/test/java/io/github/kishoregit07t/testpilot/EvaluationIT.java) for the labels and denominators.
+
+Review identified that unsupported media could look like a missing schema and repeated local schema references could multiply retained data. Added media checks, catalog limits and regression tests. The test-only Mockito dynamic agent warning remains. Results do not establish general coverage of arbitrary APIs.
 
 ## Phase 5 evidence
 

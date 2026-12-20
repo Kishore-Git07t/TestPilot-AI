@@ -2,11 +2,17 @@
 
 Autonomous API Testing and Quality Engineering Platform
 
-TestPilot AI aims to turn an OpenAPI contract into structured tests, execute approved requests and explain failures using recorded evidence. **AI generates. Code executes and verifies. AI investigates.**
+TestPilot AI turns an OpenAPI contract into structured local test cases, executes approved requests and investigates failures using recorded evidence. **AI generates. Code executes and verifies. AI investigates.**
 
 ## Current state
 
 Use the local React dashboard to inspect operations, generate a plan, run it against a controlled items service, investigate failures and export JSON. A fresh workspace loads a sample project. Use only synthetic, credential-free contracts. No billing account or hosted model is required.
+
+**Execution scope** is limited to two GET cases against the built-in items fixture. Other operations can be inspected. Uploaded server URLs are never used as targets.
+
+[Evaluation and demo](docs/EVALUATION.md) · [Architecture diagram](ARCHITECTURE.md) · [Verification history](PROGRESS.md)
+
+![TestPilot dashboard with the two sample cases ready to run](docs/workspace.png)
 
 ## Run the dashboard
 

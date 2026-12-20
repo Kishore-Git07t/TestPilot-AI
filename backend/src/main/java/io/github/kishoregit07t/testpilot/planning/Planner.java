@@ -22,7 +22,7 @@ public class Planner {
                 ". Documented status codes " + op.responses().keySet().stream().sorted().toList() +
                 ". The local items fixture has integer ID 1 present and ID 2 absent. " +
                 "Positive case reads the present ID. Negative case reads the missing ID. " +
-                "Use 200 for found and 404 for missing. Return input and expected status as numbers.";
+                "Choose the appropriate documented HTTP status for each. Return input and status as numbers.";
         var output = model.generate(prompt, """
                 {"type":"object","properties":{
                   "positive":{"type":"object","properties":{"input":{"type":"integer"},"status":{"type":"integer"}},
@@ -31,6 +31,7 @@ public class Planner {
                               "required":["input","status"]}},
                   "required":["positive","negative"]}
                 """);
+        if (output == null || output.size() != 2) throw new IllegalStateException("Invalid suggestion");
         return List.of(proposal(op, output, "positive"), proposal(op, output, "negative"));
     }
 

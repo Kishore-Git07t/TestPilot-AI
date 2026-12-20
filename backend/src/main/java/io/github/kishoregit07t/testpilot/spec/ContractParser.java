@@ -21,6 +21,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.NullNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Component
 public class ContractParser {
@@ -36,11 +37,13 @@ public class ContractParser {
             String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString().strip();
             JsonNode root = text.startsWith("{") ? JSON.readTree(text) : readYaml(text);
             inspect(root, 0, new int[]{12000});
+            stripAnnotations(root, false);
             String version = root.path("openapi").asString(root.path("swagger").asString(""));
             require(version.matches("3\\.[01]\\.\\d+|2\\.0"));
             JsonNode paths = root.path("paths");
             require(paths.isObject());
             var operations = new ArrayList<Contract.Operation>();
+            int remainingBytes = MAX_BYTES * 2;
             for (var entry : paths.properties()) {
                 String path = entry.getKey();
                 if (path.startsWith("x-")) continue;
@@ -50,13 +53,36 @@ public class ContractParser {
                 for (var field : item.properties()) {
                     if (!VERBS.contains(field.getKey())) continue;
                     require(operations.size() < 64);
-                    operations.add(operation(path, field.getKey(), item, field.getValue(), root));
+                    var operation = operation(path, field.getKey(), item, field.getValue(), root);
+                    // Bound amplification from shared parameters and repeated local schema pointers.
+                    remainingBytes -= JSON.writeValueAsBytes(operation).length;
+                    require(remainingBytes >= 0);
+                    operations.add(operation);
                 }
             }
             require(!operations.isEmpty());
             return new Contract(version, List.copyOf(operations));
         } catch (Exception ex) {
             throw new IllegalArgumentException("Invalid or unsupported contract");
+        }
+    }
+
+    // Do not keep free-form example payloads or defaults in the workspace.
+    // Preserve field names such as properties.example and definitions.description.
+    private void stripAnnotations(JsonNode node, boolean dictionary) {
+        if (node instanceof ObjectNode object) {
+            if (!dictionary) {
+                for (String key : List.of("description", "example", "examples", "default", "title", "externalDocs")) {
+                    object.remove(key);
+                }
+            }
+            for (var entry : object.properties()) {
+                boolean names = !dictionary && Set.of("properties", "definitions", "schemas", "paths", "responses")
+                        .contains(entry.getKey());
+                stripAnnotations(entry.getValue(), names);
+            }
+        } else if (node.isArray()) {
+            for (var child : node) stripAnnotations(child, false);
         }
     }
 
@@ -96,6 +122,7 @@ public class ContractParser {
         require(op.isObject() && op.path("responses").isObject() && !op.path("responses").isEmpty());
         var params = new LinkedHashMap<String, JsonNode>();
         var request = schema(op.path("requestBody"), root);
+        if (op.has("requestBody")) require(!request.isNull());
         for (var owner : List.of(item, op)) {
             if (!owner.has("parameters")) continue;
             require(owner.get("parameters").isArray());
@@ -106,6 +133,7 @@ public class ContractParser {
             }
         }
         var responses = new LinkedHashMap<Integer, JsonNode>();
+        require(op.get("responses").size() <= 16);
         for (var response : op.get("responses").properties()) {
             require(response.getValue().isObject());
             if (response.getKey().matches("[1-5][0-9]{2}")) {
@@ -119,6 +147,11 @@ public class ContractParser {
     }
 
     private JsonNode schema(JsonNode owner, JsonNode root) {
+        require(!owner.has("$ref"));
+        if (owner.has("content") && !owner.path("content").has("application/json")) {
+            // An explicit non-JSON representation cannot be checked by the JSON runner.
+            return JSON.createObjectNode().put("unsupportedMedia", true);
+        }
         JsonNode s = owner.has("schema") ? owner.get("schema")
                 : owner.path("content").path("application/json").path("schema");
         if (s.isMissingNode()) return NullNode.getInstance();
