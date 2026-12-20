@@ -9,6 +9,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -33,7 +35,7 @@ final class LocalApis implements AutoCloseable {
         CREATE("POST", "/orders", INITIAL), INVALID("POST", "/orders", "{}"),
         READ("GET", "/orders/1", ""), REPLACE("PUT", "/orders/1", REPLACEMENT),
         PATCH("PATCH", "/orders/1", UPDATE), DELETE("DELETE", "/orders/1", ""),
-        READER, GUEST, ANONYMOUS, INVALID_IDENTITY;
+        READER, GUEST, ANONYMOUS, INVALID_IDENTITY, JWT;
 
         final String method;
         final String path;
@@ -57,8 +59,10 @@ final class LocalApis implements AutoCloseable {
         WRONG_TYPE, MISSING_FIELD, EXTRA_FIELD, BAD_ENUM, WRONG_MEDIA
     }
 
-    record Reply(int status, String media, String body) {}
+    record Reply(int status, String media, String body, boolean bearerChallenge) {}
 
+    private final ReportJwt jwt;
+    private final ReportJwt.Sample sample;
     private final String reader = "Bearer " + UUID.randomUUID();
     private final String guest = "Bearer " + UUID.randomUUID();
     private final HttpServer server;
@@ -68,6 +72,16 @@ final class LocalApis implements AutoCloseable {
     private int remaining = 24;
 
     LocalApis(Fault fault) throws IOException {
+        this(fault, null, null);
+    }
+
+    LocalApis(ReportJwt.Sample sample, Clock clock) throws IOException, GeneralSecurityException {
+        this(Fault.NONE, new ReportJwt(clock), sample);
+    }
+
+    private LocalApis(Fault fault, ReportJwt jwt, ReportJwt.Sample sample) throws IOException {
+        this.jwt = jwt;
+        this.sample = sample;
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/orders", this::orders);
         server.createContext("/reports", exchange -> reports(exchange, fault));
@@ -75,6 +89,7 @@ final class LocalApis implements AutoCloseable {
     }
 
     synchronized Reply send(Call call) throws Exception {
+        if ((call == Call.JWT) != (jwt != null)) throw new IllegalArgumentException("Wrong fixture mode");
         if (remaining-- <= 0) throw new IllegalStateException("Request budget exhausted");
         var uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + call.path);
         var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(3));
@@ -82,6 +97,9 @@ final class LocalApis implements AutoCloseable {
             case READER -> request.header("Authorization", reader);
             case GUEST -> request.header("Authorization", guest);
             case INVALID_IDENTITY -> request.header("Authorization", "Bearer " + UUID.randomUUID());
+            case JWT -> {
+                if (sample != ReportJwt.Sample.MISSING) request.header("Authorization", "Bearer " + jwt.token(sample));
+            }
             default -> { }
         }
         if (!call.body.isEmpty()) request.header("Content-Type", "application/json");
@@ -91,7 +109,7 @@ final class LocalApis implements AutoCloseable {
         try {
             var response = pending.get(4, TimeUnit.SECONDS);
             return new Reply(response.statusCode(), response.headers().firstValue("Content-Type").orElse(""),
-                    response.body());
+                    response.body(), response.headers().firstValue("WWW-Authenticate").orElse("").equals("Bearer"));
         } finally {
             if (!pending.isDone()) pending.cancel(true);
         }
@@ -142,14 +160,21 @@ final class LocalApis implements AutoCloseable {
         }
     }
 
+    private ReportJwt.Access access(HttpExchange exchange) {
+        if (jwt != null) return jwt.verify(exchange.getRequestHeaders().get("Authorization"));
+        String identity = exchange.getRequestHeaders().getFirst("Authorization");
+        if (guest.equals(identity)) return ReportJwt.Access.FORBIDDEN;
+        return reader.equals(identity) ? ReportJwt.Access.ALLOWED : ReportJwt.Access.INVALID;
+    }
+
     private void reports(HttpExchange exchange, Fault fault) throws IOException {
         try (exchange) {
-            String identity = exchange.getRequestHeaders().getFirst("Authorization");
+            var decision = access(exchange);
             if (!exchange.getRequestURI().getRawPath().equals("/reports") || !exchange.getRequestMethod().equals("GET")) {
                 respond(exchange, 404, ERROR);
-            } else if (guest.equals(identity)) {
+            } else if (decision == ReportJwt.Access.FORBIDDEN) {
                 respond(exchange, 403, ERROR);
-            } else if (!reader.equals(identity)) {
+            } else if (decision != ReportJwt.Access.ALLOWED) {
                 exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
                 respond(exchange, 401, ERROR);
             } else {

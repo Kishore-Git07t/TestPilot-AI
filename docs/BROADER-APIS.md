@@ -42,6 +42,29 @@ $env:TESTPILOT_LIVE_QWEN = '1'
 .\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=*Tests,LocalQwenIT,EvaluationIT,BroaderQwenIT,DashboardIT" test
 ```
 
+## Phase 7.1 · JWT verification
+
+The [JWT tests](../backend/src/test/java/io/github/kishoregit07t/testpilot/broader/ReportJwtTests.java) exercise the same Reports route in a separate signed-token mode. The [test fixture](../backend/src/test/java/io/github/kishoregit07t/testpilot/broader/ReportJwt.java) uses Java's built-in RSA signature implementation and Jackson. Each disposable server has a fresh 2,048-bit key pair. A fixed clock makes the expiry boundary reproducible. No account, identity provider or model is involved.
+
+| Expected response | Cases tested over loopback | Passed |
+| --- | --- | ---: |
+| 200 with two rows | Valid reader | 1/1 |
+| 403 without rows | Valid guest or missing role | 2/2 |
+| 401 with Bearer challenge | Missing or malformed token | 2/2 |
+| 401 with Bearer challenge | Expired, exactly at expiry, not yet valid, missing expiry or text expiry | 5/5 |
+| 401 with Bearer challenge | Wrong issuer or audience | 2/2 |
+| 401 with Bearer challenge | Foreign key, changed payload, changed signature, wrong algorithm header or unsigned token | 5/5 |
+
+Two more tests check isolation between signing keys, rejection of duplicate headers, extra segments, padding and excessive length, and separation of opaque and signed credentials. All 19 checks passed on December 20, 2026.
+
+The local profile requires a JWT header with RS256, issuer `urn:testpilot:local`, single audience `reports`, a nonempty subject, integer timestamps satisfying `nbf <= now < exp`, and the `reader` role for access. An invalid identity receives a generic 401. An authenticated identity without permission receives a generic 403. Neither error contains report rows.
+
+From backend with the cache settings above, run the JWT checks and original API tests together.
+
+```powershell
+.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=ReportJwtTests,BroaderApiTests" test
+```
+
 ## Limits
 
-These counts describe synthetic examples with fixed payloads, one disposable order and opaque local bearer identities. They do not measure general API accuracy, JWT signature or expiry handling, identity providers, production traffic, sustained load or unconstrained test design. The dashboard still runs only the two built-in Items GET cases. A broader execution policy would require a separate design and approval.
+The original Phase 7 counts use opaque bearer identities. The separate JWT results cover one synthetic RS256 profile. External identity providers, live key rotation, revocation, other signing algorithms, production traffic and unconstrained test design remain untested. The dashboard still runs only the two built-in Items GET cases. A broader execution policy would require a separate design and approval.

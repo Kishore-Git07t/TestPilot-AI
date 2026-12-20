@@ -66,9 +66,15 @@ Session mode isolates projects and results by browser session. A local access ke
 
 ExecutionService and the [broader API tests](docs/BROADER-APIS.md) share ResponseCheck for completed HTTP responses. It compares the status with a documented expectation and applies SchemaCheck to strict JSON. With a JSON schema, an empty body, wrong media type, duplicate keys, trailing data or malformed JSON produces a failure. Schema mismatches omit the body from stored findings. A 204 must be empty. A missing schema still permits a status-only verdict. A transport error has no completed response and stays outside this check.
 
-The Orders and Reports routes live under test sources only. LocalApis binds a fresh loopback port, owns an in-memory record and ephemeral reader and guest identities, and stops on close. Its client issues at most 24 sequential calls per instance from a closed list, without redirects or proxies. Connection, request and overall waits are bounded at 2, 3 and 4 seconds respectively. Responses are capped at 4,096 bytes. No response headers except content type are passed to the checks.
+The Orders and Reports routes live under test sources only. LocalApis binds a fresh loopback port, owns an in-memory record and ephemeral reader and guest identities, and stops on close. Its client issues at most 24 sequential calls per instance from a closed list, without redirects or proxies. Connection, request and overall waits are bounded at 2, 3 and 4 seconds respectively. Responses are capped at 4,096 bytes. Only the content type and a boolean indicating a Bearer challenge reach the checks from the response headers.
 
 ApiExamples owns the preconditions and labels. BroaderQwenIT sends only fixed scenario descriptions, the HTTP method and documented status numbers to LocalModel. The model cannot choose a host, request body, credential, method or path. Each accepted proposal replays a predeclared example against fresh state. The dashboard and its Planner retain the original two-case Items policy.
+
+### Phase 7.1 JWT verification
+
+The Reports test server supports two mutually exclusive bearer modes. The original examples use opaque identities. The JWT tests use a fresh RSA key pair per server and a fixed test clock. Only a predefined sample can be sent. The signed mode checks the signature using the local public key, enforces the RS256 header and validates the local issuer, audience, subject and time window before checking the reader role. It never looks up a key supplied by a token or contract.
+
+The HTTP client records only whether the expected Bearer challenge was present alongside the existing synthetic response evidence. Signing keys and tokens remain in memory. This narrow test profile uses Java's signature implementation and the existing JSON parser. It does not implement login, token issuance for users or a general JWT verifier in the application.
 
 ## Proposed extensions
 

@@ -30,4 +30,6 @@ Learning checkpoint — explain how the contract, case, observation and verdict 
 | 6 — Evaluation, after core dashboard | 6.1 Review reliability, edge cases and security. 6.2 Prepare architecture diagrams, docs and demo. | On a labeled fixture set report valid generated cases, false positives, covered operations and repeatability with counts and denominators. Record security findings and replay demo from setup notes. |
 | 7 — Broader local API testing, after 6 | 7.1 Exercise stateful Orders and protected Reports over loopback. 7.2 Check nested data, bad responses, transport limits and authorization. 7.3 Score local Qwen proposals across both contracts. | Replay positive and negative cases per operation. Verify read-back after writes, isolation, denied access, fault detection, timeouts and dashboard blocks. Report proposal accuracy, repeatability and scope in the [local evaluation](docs/BROADER-APIS.md). |
 
+**Phase 7.1 JWT follow-up** extends the protected Reports checks. Verify signed reader access, reject invalid identities with 401, deny valid identities lacking permission with 403, and confirm key isolation. Keep JWTs and keys out of the application artifact, reports and model context.
+
 Deferred work in [Project context](PROJECT_CONTEXT.md) requires a separate request.

@@ -21,6 +21,15 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 5 | Verified | Not Started | 2026-12-20 · npm run build succeeded. Offline Maven with -Dtest=*Tests,DashboardIT and local Qwen passed 33/33. DatabaseIT separately passed 2/2 on a disposable PostgreSQL 18 cluster. |
 | 6 | Verified | Not Started | 2026-12-20 · Offline Maven with *Tests,LocalQwenIT,EvaluationIT,DashboardIT passed 39/39. Packaging passed the default 35/35. Replayed the resulting JAR in headless Chrome. |
 | 7.1–7.3 | Verified | Not Started | 2026-12-20 · Two additional local contracts, 6/6 operations exercised, 11/11 faults detected, 0/12 false alarms and 24/24 guided model proposals replayed. |
+| 7.1 JWT follow-up | Verified | Not Started | 2026-12-20 · 17 HTTP scenarios and two isolation and input checks passed. |
+
+## Phase 7.1 JWT follow-up evidence
+
+The [JWT results](docs/BROADER-APIS.md) cover a single local RS256 profile. The reader received 200, both authenticated cases lacking permission received 403, and all 14 invalid identities received 401 with a Bearer challenge. The original opaque bearer fixtures still passed. No production permissions changed.
+
+From backend on 2026-12-20, `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=ReportJwtTests,BroaderApiTests" test` passed 36/36. The overlapping default suite in `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" package` passed 71/71. Both runs had zero failures, errors or skips. The compiler still warns about deprecated JsonAssert in ItemsFixtureTests. No model, database, browser or external identity provider was used for this follow-up.
+
+PowerShell inspection confirmed that the packaged JAR excludes the JWT fixture and contracts. A pattern scan of the two JWT Surefire reports found no compact JWTs, bearer credentials or private key markers. The local cache had no Spring Security JWT library. The test fixture uses JDK signatures and existing Jackson without new dependencies.
 
 ## Phase 7 evidence
 

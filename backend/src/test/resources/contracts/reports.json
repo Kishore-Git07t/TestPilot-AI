@@ -7,7 +7,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "A reader can see reports",
+            "description": "Only an authenticated reader receives report rows.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34,11 +34,12 @@
             }
           },
           "401": {
-            "description": "Absent or invalid identity",
+            "description": "Missing or invalid identity, including a JWT with an invalid signature, issuer, audience or lifetime.",
+            "headers": {"WWW-Authenticate": {"schema": {"type": "string", "enum": ["Bearer"]}}},
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
           },
           "403": {
-            "description": "Authenticated without read permission",
+            "description": "Authenticated without the reader role. No rows are disclosed.",
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
           },
           "500": {
@@ -50,7 +51,13 @@
     }
   },
   "components": {
-    "securitySchemes": {"localBearer": {"type": "http", "scheme": "bearer"}},
+    "securitySchemes": {
+      "localBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The server selects either opaque identities or the test-only RS256 JWT profile. JWTs require the local issuer, reports audience, subject, expiry and not-before timestamps."
+      }
+    },
     "schemas": {
       "Error": {
         "type": "object",
