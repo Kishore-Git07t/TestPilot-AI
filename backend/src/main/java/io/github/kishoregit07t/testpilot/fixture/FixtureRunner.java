@@ -28,7 +28,11 @@ public final class FixtureRunner implements AutoCloseable {
             .build();
 
     public FixtureRunner() throws IOException {
-        this(new ItemsFixture(), Duration.ofSeconds(5));
+        this(false);
+    }
+
+    public FixtureRunner(boolean simulateDefect) throws IOException {
+        this(new ItemsFixture(exchange -> ItemsFixture.handle(exchange, simulateDefect)), Duration.ofSeconds(5));
     }
 
     FixtureRunner(ItemsFixture fixture, Duration timeout) {

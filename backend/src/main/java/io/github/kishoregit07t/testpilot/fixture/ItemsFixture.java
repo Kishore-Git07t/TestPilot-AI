@@ -12,7 +12,7 @@ public final class ItemsFixture implements AutoCloseable {
     private final HttpServer server;
 
     public ItemsFixture() throws IOException {
-        this(ItemsFixture::handle);
+        this(exchange -> handle(exchange, false));
     }
 
     // Tests can vary the server's response without changing its bind address.
@@ -26,7 +26,7 @@ public final class ItemsFixture implements AutoCloseable {
         return URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/items/" + id);
     }
 
-    private static void handle(HttpExchange exchange) throws IOException {
+    static void handle(HttpExchange exchange, boolean simulateDefect) throws IOException {
         try (exchange) {
             if (!"GET".equals(exchange.getRequestMethod())) {
                 exchange.getResponseHeaders().set("Allow", "GET");
@@ -38,7 +38,7 @@ public final class ItemsFixture implements AutoCloseable {
             String json = found ? "{\"id\":1,\"name\":\"Notebook\"}" : "{\"message\":\"Item not found\"}";
             byte[] body = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(found ? 200 : 404, body.length);
+            exchange.sendResponseHeaders(found || simulateDefect ? 200 : 404, body.length);
             exchange.getResponseBody().write(body);
         }
     }

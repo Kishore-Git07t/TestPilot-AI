@@ -55,7 +55,8 @@ public class Planner {
                 || !op.requestSchema().isNull() || op.parameters().size() != 1) return false;
         var p = op.parameters().getFirst();
         var schema = p.has("schema") ? p.get("schema") : p;
-        return "id".equals(p.path("name").asString("")) && "path".equals(p.path("in").asString(""))
+        return schema.properties().stream().allMatch(e -> List.of("type","format","description","example","name","in","required").contains(e.getKey()))
+                && "id".equals(p.path("name").asString("")) && "path".equals(p.path("in").asString(""))
                 && p.path("required").asBoolean(false) && "integer".equals(schema.path("type").asString(""));
     }
 }

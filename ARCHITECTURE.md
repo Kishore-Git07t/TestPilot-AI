@@ -31,6 +31,12 @@ The fixture tests separately check JSON examples. The prototype does not validat
 
 ContractParser uses Jackson for JSON and SnakeYAML's safe constructor for YAML. It limits input, traversal and operation counts. No resolver opens network or file references. Projects keeps up to 12 projects per browser session. Planner validates structured output against the operation and fixture preconditions. Only a method and numeric status codes from the upload enter the Qwen prompt. LocalModel uses a fixed loopback Ollama endpoint, one active inference and a deadline. The user approved this model for local use with cloud disabled. There is no paid fallback or agent framework.
 
+## Phase 3 controlled runs
+
+The tested fixture, runner and assertion classes now live in main sources. Each run owns a loopback server. LOCAL_DEFECT changes only the missing item's status. ExecutionService rechecks the operation, case input, expected status and source before dispatch. A single shared permit limits runs to one at a time. SessionRuns keeps the last 100 runs per session. Only synthetic bodies and the content type are retained. Host and origin checks plus a required custom write header protect the local API. Do not expose it to a shared network.
+
+SchemaCheck covers object fields, required keys, additional property flags, arrays, primitive types, enums and nullable values. Unknown constraints yield UNVERIFIED on matching statuses. An absent schema permits a clearly labeled status-only check. A mismatched status is always a failure for a completed response.
+
 ## Proposed layout and decisions awaiting approval
 
 Keep the six Markdown documents at the root. Add directories only as needed.

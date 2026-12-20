@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 2.
+Verified through Phase 3.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -16,7 +16,8 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 1.5 Controlled execution | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed 17 tests with no failures, errors or skips. The existing Mockito warning remains. |
 | 1.6 Status checks | Verified | Not Started | On 2026-12-20, `.\mvnw.cmd -o -B -ntp test` in backend passed all 22 tests with zero failures, errors or skips. The existing Mockito dynamic agent warning remains. |
 | 2 | Verified | Not Started | 2026-12-20 · Offline Maven test with -Dtest=*Tests,LocalQwenIT passed 27 checks, including two live Qwen proposals, malformed and remote references, matching catalogs and quarantine. WorkspaceTests separately passed upload, planning and session isolation. Initial duplicate Ollama start detected the occupied port. Reused the verified cloud-disabled process. |
-| 3–6 | Not Started | Not Started | Pending |
+| 3 | Verified | Not Started | 2026-12-20 · Offline Maven suite passed 30 tests. Checked JSON mismatch and unsupported constraints, status errors, zero-send blocks, redirects, time and byte limits, single-run permit, session history lookup and cross-session denial. |
+| 4–6 | Not Started | Not Started | Pending |
 
 ## Milestone 1.6 evidence
 

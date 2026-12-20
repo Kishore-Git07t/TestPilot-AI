@@ -41,6 +41,18 @@ class WorkspaceTests {
             var result = post(owner, plan, new byte[0]);
             assertEquals(200, result.statusCode());
             assertEquals(2, json.readTree(result.body()).get("scenarios").size());
+            String runs = "/" + id + "/runs";
+            assertEquals(400, post(owner, runs + "?target=UNKNOWN", new byte[0]).statusCode());
+            var run = post(owner, runs + "?target=LOCAL", new byte[0]);
+            assertEquals(200, run.statusCode());
+            var data = json.readTree(run.body());
+            assertEquals("PASS", data.get("findings").get(1).get("verdict").asString());
+            var lookup = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port +
+                    "/api/projects" + runs + "/" + data.get("id").asString())).build();
+            assertEquals(200, owner.send(lookup, HttpResponse.BodyHandlers.discarding()).statusCode());
+            assertEquals(404, other.send(lookup, HttpResponse.BodyHandlers.discarding()).statusCode());
+            var unsafe = HttpRequest.newBuilder(lookup.uri()).POST(HttpRequest.BodyPublishers.noBody()).build();
+            assertEquals(403, owner.send(unsafe, HttpResponse.BodyHandlers.discarding()).statusCode());
         }
     }
 }
