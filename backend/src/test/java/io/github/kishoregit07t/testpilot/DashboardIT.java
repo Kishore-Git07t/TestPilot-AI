@@ -13,7 +13,8 @@ class DashboardIT {
     @Test
     void replayInLocalChrome() throws Exception {
         Process process = new ProcessBuilder("node", "../frontend/smoke.mjs", Integer.toString(port))
-                .inheritIO().start();
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.INHERIT).start();
         try {
             assertTrue(process.waitFor(300, TimeUnit.SECONDS));
             assertEquals(0, process.exitValue());

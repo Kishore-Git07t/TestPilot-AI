@@ -32,4 +32,6 @@ Learning checkpoint — explain how the contract, case, observation and verdict 
 
 **Phase 7.1 JWT follow-up** extends the protected Reports checks. Verify signed reader access, reject invalid identities with 401, deny valid identities lacking permission with 403, and confirm key isolation. Keep JWTs and keys out of the application artifact, reports and model context.
 
+**Phase 7 dashboard follow-up** makes imported contracts useful without target access. Check synthetic response samples against explicit status codes and JSON schemas. Verify session isolation, input limits, separate run history and mobile layout.
+
 Deferred work in [Project context](PROJECT_CONTEXT.md) requires a separate request.

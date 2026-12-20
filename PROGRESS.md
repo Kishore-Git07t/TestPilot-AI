@@ -22,6 +22,15 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 6 | Verified | Not Started | 2026-12-20 · Offline Maven with *Tests,LocalQwenIT,EvaluationIT,DashboardIT passed 39/39. Packaging passed the default 35/35. Replayed the resulting JAR in headless Chrome. |
 | 7.1–7.3 | Verified | Not Started | 2026-12-20 · Two additional local contracts, 6/6 operations exercised, 11/11 faults detected, 0/12 false alarms and 24/24 guided model proposals replayed. |
 | 7.1 JWT follow-up | Verified | Not Started | 2026-12-20 · 17 HTTP scenarios and two isolation and input checks passed. |
+| 7 dashboard follow-up | Verified | Not Started | 2026-12-20 · Synthetic response checks, dashboard replay and offline package passed. |
+
+## Phase 7 dashboard follow-up evidence
+
+On 2026-12-20, `npm.cmd run build` in frontend succeeded in offline mode. The initial focused Spring and Chrome run passed 3/3 using `-Dtest=WorkspaceTests,DashboardIT`. After adding a protected-operation test, `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=*Tests,DashboardIT" package` in backend passed 74/74 with no failures, errors or skips. Live model and PostgreSQL integration tests were excluded.
+
+The Samples tab checked an imported Orders contract in Chrome at 390 and 1,366 pixels. Tests covered status mismatches, empty 204 responses, invalid codes, clearing results, changing operations and an unchanged run history. Backend checks included project isolation, write-header enforcement, UTF-8 validation, the 4,096-byte boundary, malformed JSON, unsupported constraints and omission of sample bodies from results. Samples provide no evidence that an API is running.
+
+The focused run reproduced a Surefire warning from child-process output. DashboardIT now discards the browser script's standard output and retains its error stream and exit status. Four stale generated bundles were moved out of the local package input. The repeated package run passed 74/74. ZIP inspection confirmed the current JavaScript and CSS bundles, ResponseSamples and ProjectView with no test fixtures. All 43 local Markdown links resolved. The existing JsonAssert deprecation warning remains.
 
 ## Phase 7.1 JWT follow-up evidence
 

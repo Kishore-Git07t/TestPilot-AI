@@ -76,6 +76,12 @@ The Reports test server supports two mutually exclusive bearer modes. The origin
 
 The HTTP client records only whether the expected Bearer challenge was present alongside the existing synthetic response evidence. Signing keys and tokens remain in memory. This narrow test profile uses Java's signature implementation and the existing JSON parser. It does not implement login, token issuance for users or a general JWT verifier in the application.
 
+### Dashboard sample checks
+
+ProjectView derives the fixture operation index from Planner policy and documented statuses without changing the stored project. The index is a display hint. ExecutionService still checks authorization independently. An operation without a runnable fixture opens Samples in the dashboard.
+
+The session-scoped project lookup protects `POST /api/projects/{id}/sample?operation=0&expected=201&actual=201`. Send synthetic UTF-8 JSON as `application/octet-stream` with the local write header. ProjectApi bounds the read to 4,097 bytes so ResponseSamples can reject data over 4,096 bytes. It requires a valid operation, an explicit expected response code and a sample status between 100 and 599. ResponseCheck evaluates the supplied body assuming JSON. The endpoint returns a contract pointer and a verdict without echoing the body. This path has no target client, model or run repository.
+
 ## Proposed extensions
 
 Keep the six Markdown documents at the root. Add directories only as needed.

@@ -2,11 +2,12 @@
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Activity, ArrowUpRight, BookOpen, Box, ChevronDown, CircleCheck, CircleX,
-  Clock3, CodeXml, Download, FileUp, History, Layers3, LockKeyhole, Play, Plus, Radio,
+  Clock3, CodeXml, Download, FileUp, FlaskConical, History, Layers3, LockKeyhole, Play, Plus, Radio,
   RotateCw, Search, ShieldCheck, Sparkles, Trash2, X} from 'lucide-react'
 import sample from '../../backend/src/test/resources/contracts/items.yaml?raw'
 import {api,download,label,pathOf,time} from './api'
 import type {Project,Run,Report} from './api'
+import {SampleCheck} from './SampleCheck'
 import './style.css'
 
 const sampleFile = () => new Blob([sample])
@@ -34,7 +35,9 @@ function App(){
   const op=project?.contract.operations[index]
   const cases=project?.operation===index ? project.scenarios : []
   const run=selected
-  const canRun=cases.length>0 && cases.some(c=>!c.review)
+  const fixture=project?.fixtureOperation===index
+  const active=panel==='Runner'&&!fixture&&!run?'Samples':panel
+  const canRun=fixture && cases.some(c=>!c.review)
   const [locked,setLocked]=useState(false)
 
   async function work(name:string,task:()=>Promise<void>){
@@ -58,7 +61,7 @@ function App(){
   async function create(name:string,file:Blob,others=projects){
     if(file.size>262144) throw new Error('Select a contract up to 256 KiB.')
     const created=await api<Project>('?name='+encodeURIComponent(name),'POST',file)
-    const at=created.contract.operations.findIndex(o=>o.path==='/items/{id}'&&o.method==='GET')
+    const at=created.fixtureOperation
     const p=at<0?created:await plan(created,at,false)
     setProjects([...others,p]); setModal(''); await select(p)
   }
@@ -117,8 +120,9 @@ function App(){
         <div><h1>{project.name}</h1><small>API workspace <b>·</b> {project.contract.version.startsWith('2')?'Swagger':'OpenAPI'} {project.contract.version}</small></div>
         <button className="icon" disabled={!!busy} aria-label="Remove project" title="Remove project" onClick={()=>setModal('Remove project')}><Trash2/></button>
       </div>
-      <nav>{['Runner','Contract','History'].map((p,i)=><button className={panel===p?'active':''} key={p}
-        onClick={()=>setPanel(p)}>{[<Activity/>,<CodeXml/>,<History/>][i]}{p}{i===2&&<span>{history.length}</span>}</button>)}</nav>
+      <nav>{['Runner','Samples','Contract','History'].map((p,i)=><button className={active===p?'active':''} key={p}
+        aria-current={active===p?'page':undefined} disabled={!!busy||(p==='Runner'&&!fixture&&!run)}
+        onClick={()=>setPanel(p)}>{[<Activity/>,<FlaskConical/>,<CodeXml/>,<History/>][i]}{p}{p==='History'&&<span>{history.length}</span>}</button>)}</nav>
       <fieldset disabled={!!busy}>
       {panel==='History'?<section className="card history">
         <h2>Run history</h2>
@@ -135,7 +139,8 @@ function App(){
           <div className="policy"><ShieldCheck/><div><strong>Local sandbox</strong><p>Only approved GETs to the built-in fixture can run.</p></div></div>
         </aside>
         <div className="content">
-        {panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:<>
+        {active==='Samples'?<SampleCheck key={id+'-'+index} project={project} index={index} work={work}/>:
+        panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:<>
           <section className="card setup">
             <div className="route"><em>{op.method}</em><code>{op.path}</code>
               <button className="plain" onClick={()=>setPanel('Contract')}><CodeXml/>Schema</button></div>
@@ -199,6 +204,7 @@ function App(){
         <button className="primary" disabled={!!busy}><FileUp/>Import contract</button>
       </form>:modal==='Guide'?<>
         <p>Start with the Items API. Run the healthy fixture, then switch to Simulated defect. The missing item will return 200 instead of 404.</p>
+        <p>For other operations, open Samples and compare synthetic JSON with a documented response. No request goes to the imported API.</p>
         <p>Expand a failure to investigate with Qwen. Start local Ollama with cloud disabled on port 11439 first. The template works without a model.</p>
         <button onClick={()=>void work('Loading',()=>create('Items API',sampleFile()))} disabled={!!busy}>Load sample</button>
       </>:project&&<>

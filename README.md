@@ -8,7 +8,7 @@ TestPilot AI turns an OpenAPI contract into structured local test cases, execute
 
 Use the local React dashboard to inspect operations, generate a plan, run it against a controlled items service, investigate failures and export JSON. A fresh workspace loads a sample project. Use only synthetic, credential-free contracts. No billing account or hosted model is required.
 
-**Execution scope** is limited to two GET cases against the built-in items fixture. Other operations can be inspected. Uploaded server URLs are never used as targets.
+**Execution scope** is limited to two GET cases against the built-in items fixture. The **Samples** tab can check synthetic responses for other operations without sending a request to the API. Uploaded server URLs are never used as targets.
 
 The [Phase 7 local test suite](docs/BROADER-APIS.md) runs six additional operations on temporary Orders and Reports services. It tests writes, bearer permissions and malformed responses outside the dashboard. Run it without a database, account or cloud model.
 
@@ -35,6 +35,14 @@ java -jar target\testpilot-ai-0.0.1-SNAPSHOT.jar
 Open [the local workspace](http://127.0.0.1:8080). Start with **Run tests**, switch to **Simulated defect**, then run again. Expand a row for evidence. History retains the last 100 runs in the browser session. **Generate with Qwen** and **Investigate failure** require the optional local model below. Stop the server with Ctrl+C.
 
 With Chrome installed, run `.\mvnw.cmd "-Dtest=DashboardIT" test` from backend after building the frontend. Set `TESTPILOT_LIVE_QWEN=1` in the test session to include local inference.
+
+## Check a response sample
+
+1. Choose **Import API** and open the [Orders contract](backend/src/test/resources/contracts/orders.yaml). Select **POST /orders**. The dashboard opens **Samples** because this operation cannot run against the Items fixture.
+2. Choose **201** as the expected status, enter **201** as the sample status and paste `{"id":1,"state":"new","lines":[]}`. Select **Check sample**. The status and schema match.
+3. Change the sample status to **409** to see a status failure. Restore **201** and remove `lines` to see a schema failure. Expand **Expected schema** to inspect the contract.
+
+This checks a supplied JSON example, with no target call or AI inference. Use synthetic data only. The local backend receives at most 4,096 bytes of UTF-8 sample data for evaluation and returns the verdict and contract reference. Samples are excluded from plans, exports and run history. A status-only pass provides no schema assurance. Unsupported schema constraints yield **UNVERIFIED** on a matching status. A passing sample says nothing about a running service.
 
 ## Optional local database
 

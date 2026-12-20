@@ -1,6 +1,7 @@
 export type Scenario = {category:string;input:number;expected:number;source:string;origin:string;review:string}
 export type Operation = {method:string;path:string;parameters:unknown[];secured:boolean;responses:Record<string,unknown>;requestSchema:unknown}
-export type Project = {id:string;name:string;contract:{version:string;operations:Operation[]};operation:number;scenarios:Scenario[]}
+export type Project = {id:string;name:string;contract:{version:string;operations:Operation[]};operation:number;scenarios:Scenario[];fixtureOperation:number}
+export type SampleResult = {source:string;check:{schema:string;verdict:'PASS'|'FAIL'|'UNVERIFIED';reason:string}}
 export type Finding = {scenario:Scenario;actual:number|null;body:string;contentType:string;micros:number;schema:string;verdict:string;reason:string}
 export type Run = {id:string;started:string;target:string;operation:number;findings:Finding[]}
 export type Report = {evidence:{tool:string;fact:string}[];hypothesis:string;nextCheck:string}
