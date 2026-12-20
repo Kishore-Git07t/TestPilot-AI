@@ -37,6 +37,10 @@ The tested fixture, runner and assertion classes now live in main sources. Each 
 
 SchemaCheck covers object fields, required keys, additional property flags, arrays, primitive types, enums and nullable values. Unknown constraints yield UNVERIFIED on matching statuses. An absent schema permits a clearly labeled status-only check. A mismatched status is always a failure for a completed response.
 
+## Phase 4 investigation
+
+The investigator accepts a failed result in the current session. Qwen chooses the order of inspect_status and inspect_schema through schema-constrained tool calls. Java removes each tool after use and rejects unknown tools, repeated calls and extra arguments. Only derived facts enter the next prompt. A third and final generation can suggest a cause and next check. This read-only loop cannot issue requests to test targets or alter stored observations.
+
 ## Proposed layout and decisions awaiting approval
 
 Keep the six Markdown documents at the root. Add directories only as needed.

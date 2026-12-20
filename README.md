@@ -6,13 +6,15 @@ TestPilot AI aims to turn an OpenAPI contract into structured tests, execute app
 
 ## Current state
 
-**Phase 3** supports planning and executing cases on a built-in loopback service. Run the backend with JDK 25 using `.\mvnw.cmd spring-boot:run` from backend after configuring the cache below. Use only synthetic, credential-free contracts.
+**Phase 4** supports planning, executing and investigating cases on a built-in loopback service. Run the backend with JDK 25 using `.\mvnw.cmd spring-boot:run` from backend after configuring the cache below. Use only synthetic, credential-free contracts.
 
 Send a raw UTF-8 JSON or YAML file (up to 256 KiB) as `application/octet-stream` to `POST /api/projects?name=Items`. Keep the session cookie, send `X-TestPilot: local`, and POST to `/api/projects/{id}/plan?operation=0&ai=true` for local Qwen or `ai=false` for the fixture template. GET `/api/projects` lists the session's projects. A nonempty review field means the proposal is quarantined.
 
 POST `/api/projects/{id}/runs?target=LOCAL` to run the selected plan, or choose `LOCAL_DEFECT` to reproduce a missing item incorrectly returning 200. GET `/api/projects/{id}/runs` for history and append `/{runId}` for one run. All POSTs require the custom header above. The service has no arbitrary URL option.
 
 ## Optional local inference
+
+For the failed negative case in a LOCAL_DEFECT run, POST `/api/projects/{id}/runs/{runId}/investigate?index=1` with the same cookie and header. The two evidence entries come from recorded results. Treat the hypothesis and next check as suggestions. Model output cannot change a verdict or execute commands.
 
 With the already installed Qwen model, start Ollama in a separate PowerShell session. No API key or hosted service is used.
 
