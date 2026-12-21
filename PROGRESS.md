@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 8 for the local workspace and disposable Orders demo. See the [Items demo](docs/EVALUATION.md) and [broader evaluation](docs/BROADER-APIS.md) for measured scope.
+Verified through Phase 9 for the local workspace, disposable Orders demo and coverage dashboard. See the [Items demo](docs/EVALUATION.md) and [broader evaluation](docs/BROADER-APIS.md) for measured scope.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -24,6 +24,15 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 7.1 JWT follow-up | Verified | Not Started | 2026-12-20 · 17 HTTP scenarios and two isolation and input checks passed. |
 | 7 dashboard follow-up | Verified | Not Started | 2026-12-20 · Synthetic response checks, dashboard replay and offline package passed. |
 | 8.1–8.3 | Verified | Not Started | 2026-12-20–21 · 79/79 package checks, 3/3 separate database checks and a browser replay of the packaged Orders workflow passed. |
+| 9.1–9.3 | Verified | Not Started | 2026-12-21 · 7/7 coverage tests, 79/79 package checks and a Chrome replay against the packaged dashboard passed. |
+
+## Phase 9 evidence
+
+- **9.1** In frontend, offline `npm.cmd run build` passed. `node --experimental-strip-types --test coverage.test.mjs` passed 7/7. Checks included escaped paths, multiple methods, repeated findings, mismatched statuses, project and environment isolation, excluded findings, unverified results and export contents.
+- **9.2** Chrome showed 5/5 operations and 6/11 documented responses after both one and two Orders runs. The five gaps spanned four operations. The 204 pass covered status only. Sample checks on an imported copy left all 11 responses untested. Selecting gaps opened the expected POST 409 and PATCH 404 samples. Filtering Items isolated the simulated failure from the two healthy passes and reopened the run that returned 200 instead of 404. A simulated empty history response disabled reporting until retry restored the results.
+- **9.3** In backend, offline `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=*Tests,DashboardIT" package` passed 79/79 with no failures, errors or skips. The packaged asset names matched the frontend build. A separate `node frontend/smoke.mjs <port>` replay against the packaged JAR passed at 1,366 px and 390 px. The summary omitted paths, IDs, approval data and response bodies. The temporary server stopped. All 45 local Markdown file references resolved.
+
+Coverage describes only the loaded history (up to 100 runs) and explicit numeric response expectations. The five Orders gaps remain unexecuted. No new API targets were authorized. Live Qwen and PostgreSQL integration checks were outside this dashboard change and were not rerun.
 
 ## Phase 8 evidence
 

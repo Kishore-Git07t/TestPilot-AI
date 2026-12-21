@@ -42,4 +42,12 @@ Learning checkpoint — explain how the contract, case, observation and verdict 
 | 8.2 Approval and isolation | Keep imported contracts outside the write path. Reject expired, replayed, changed or cross-session reviews. Bound requests and release the local server. |
 | 8.3 Dashboard and evidence | Exercise review, cancellation, repeated runs, history and JSON export in Chrome at desktop and mobile widths. |
 
+## Phase 9 — API coverage from local history
+
+| Milestone | Verification |
+| --- | --- |
+| 9.1 Count contract checks | Match findings to operations and expected numeric statuses. Count repeats once and keep failures distinct from untested responses. |
+| 9.2 Explore coverage | Filter by environment or untested responses, reopen run evidence and try a synthetic sample for a gap. Handle missing history without showing misleading totals. |
+| 9.3 Export and verify | Check the summary for sensitive data and replay the dashboard at desktop and mobile widths. |
+
 Deferred work in [Project context](PROJECT_CONTEXT.md) requires a separate request.

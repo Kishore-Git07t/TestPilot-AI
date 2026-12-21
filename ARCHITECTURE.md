@@ -95,6 +95,14 @@ ExecutionService shares one permit across Items and Orders. Each approved run cr
 
 Run history stores the project, run ID, start time, LOCAL_ORDERS target and per-step synthetic evidence. History and export exclude review tickets and the private fixture header. Approval is required again for every run. This workflow cannot execute arbitrary CRUD operations.
 
+## Phase 9 coverage
+
+The dashboard computes coverage from the project catalog and loaded run history. It checks project identity before displaying history and offers a retry when history is unavailable. The calculation filters by environment and matches each finding's contract reference and expected status to a method, path and numeric response. This allows one Orders run to exercise several operations.
+
+Each distinct expectation counts once. The most recent completed finding supplies the verdict, with the last matching finding taking precedence within a run. A 200 received while testing a 404 counts against the 404 expectation. Failed and unverified results remain visible. Blocked, incomplete, quarantined and unmatched findings, execution errors and synthetic samples cannot fill gaps.
+
+The browser exports only the environment, counts, scope, operation numbers, methods, statuses and verdicts. Coverage introduces no new storage, model calls, target permissions or execution routes.
+
 ## Proposed extensions
 
 Keep the six Markdown documents at the root. Add directories only as needed.

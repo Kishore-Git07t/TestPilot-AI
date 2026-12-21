@@ -6,13 +6,14 @@ import type {Project,SampleResult} from './api'
 type Props = {
   project:Project
   index:number
+  initialStatus?:number
   work:(name:string,task:()=>Promise<void>)=>Promise<void>
 }
 
-export function SampleCheck({project,index,work}:Props){
+export function SampleCheck({project,index,initialStatus,work}:Props){
   const op=project.contract.operations[index]
   const codes=Object.keys(op.responses).sort()
-  const [expected,setExpected]=useState(codes[0]??'')
+  const [expected,setExpected]=useState(initialStatus?String(initialStatus):codes[0]??'')
   const [actual,setActual]=useState(expected)
   const [body,setBody]=useState('')
   const [result,setResult]=useState<SampleResult>()

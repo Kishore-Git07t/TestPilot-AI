@@ -52,6 +52,18 @@ With Chrome installed, run `.\mvnw.cmd "-Dtest=DashboardIT" test` from backend a
 
 The runner stops sending requests after a failed step. It closes the temporary API even on failure. The synthetic results remain in project history. The fixed sequence cannot be edited or pointed at a different server.
 
+## Find gaps in API coverage
+
+After an Orders run, open **Coverage**. The eight steps exercise **5 of 5 operations** and check **6 of 11 documented responses**. Three reads expect the same 200 response, so they count once. Running the same sequence again leaves five gaps.
+
+1. Choose **Untested only** to find those gaps. Select **409** under **POST /orders**, then **Try sample**. This opens Samples with the expected status selected. A synthetic sample never increases coverage.
+2. Clear the filter and select a checked status to **Open run**. In the Items project, switch between **Healthy fixture** and **Simulated defect** to compare results. A failed check counts toward coverage of the expected status. The latest completed result shows whether it passed.
+3. **Export summary** downloads all operations for the selected environment, even when the list shows only gaps. Match the operation numbers to the dashboard. The file omits paths, project names, IDs and request and response bodies.
+
+Coverage uses the current project's loaded history (up to 100 runs) and explicit status codes from 100 through 599. Older results can drop out. A **Status only** pass means the expected status matched and the contract provided no response schema.
+
+Run the coverage unit tests from `frontend` with `node --experimental-strip-types --test coverage.test.mjs`.
+
 ## Check a response sample
 
 1. Choose **Import API** and open the [Orders contract](backend/src/main/resources/contracts/orders.yaml). Select **POST /orders**. Importing the contract opens **Samples**. Only the separate **Try CRUD** project can run the sequence.

@@ -4,7 +4,7 @@ export type OrderStep = {title:string;method:string;path:string;body:string;expe
 export type Project = {id:string;name:string;contract:{version:string;operations:Operation[]};operation:number;scenarios:Scenario[];fixtureOperation:number;orderSteps:OrderStep[]}
 export type SampleResult = {source:string;check:{schema:string;verdict:'PASS'|'FAIL'|'UNVERIFIED';reason:string}}
 export type Finding = {scenario:Scenario;actual:number|null;body:string;contentType:string;micros:number;schema:string;verdict:string;reason:string}
-export type Run = {id:string;started:string;target:string;operation:number;findings:Finding[]}
+export type Run = {id:string;projectId:string;started:string;target:string;operation:number;findings:Finding[]}
 export type Report = {evidence:{tool:string;fact:string}[];hypothesis:string;nextCheck:string}
 
 export async function api<T>(path='', method='GET', body?:Blob, key?:string):Promise<T> {
@@ -22,10 +22,13 @@ export const pathOf = (project:Project) => '/' + project.id
 export const time = (run:Run) => new Date(run.started).toLocaleString()
 export const label = (target:string) => target === 'LOCAL_ORDERS' ? 'Order lifecycle' : target === 'LOCAL' ? 'Healthy fixture' : 'Simulated defect'
 export function download(run:Run) {
-  const file = new Blob([JSON.stringify(run,null,2)], {type:'application/json'})
+  downloadJson('testpilot-'+run.id+'.json',run)
+}
+export function downloadJson(filename:string,data:unknown) {
+  const file = new Blob([JSON.stringify(data,null,2)], {type:'application/json'})
   const link = document.createElement('a')
   link.href = URL.createObjectURL(file)
-  link.download = 'testpilot-'+run.id+'.json'
+  link.download = filename
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }

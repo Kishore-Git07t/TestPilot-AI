@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import {useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Activity, ArrowUpRight, BookOpen, Box, ChevronDown, CircleCheck, CircleX,
+import {Activity, ArrowUpRight, BookOpen, Box, ChartNoAxesColumn, ChevronDown, CircleCheck, CircleX,
   Clock3, CodeXml, Download, FileUp, FlaskConical, History, Layers3, LockKeyhole, Play, Plus, Radio,
   RotateCw, Search, ShieldCheck, Sparkles, Trash2, X} from 'lucide-react'
 import sample from '../../backend/src/test/resources/contracts/items.yaml?raw'
@@ -9,6 +9,7 @@ import {api,download,label,pathOf,time} from './api'
 import type {Project,Run,Report} from './api'
 import {SampleCheck} from './SampleCheck'
 import {OrderWorkflow} from './OrderWorkflow'
+import {CoveragePanel} from './CoveragePanel'
 import './style.css'
 
 const sampleFile = () => new Blob([sample])
@@ -26,6 +27,8 @@ function App(){
   const [selected,setSelected]=useState<Run>()
   const [target,setTarget]=useState(targetName)
   const [panel,setPanel]=useState('Runner')
+  const [sampleStatus,setSampleStatus]=useState<number>()
+  const [historyReady,setHistoryReady]=useState(false)
   const [modal,setModal]=useState('')
   const [busy,setBusy]=useState('Loading')
   const [error,setError]=useState('')
@@ -51,11 +54,17 @@ function App(){
     } finally {setBusy('')}
   }
   function reset(){
-    setOpened(-1);setReport(undefined);setSelected(undefined);setPanel('Runner')
+    setOpened(-1);setReport(undefined);setSelected(undefined);setPanel('Runner');setSampleStatus(undefined)
   }
   async function select(p:Project){
-    reset();setTarget(targetName);setId(p.id);setQuery('');setIndex(Math.max(0,p.operation));setHistory([])
-    setHistory(await api<Run[]>(runsOf(p)))
+    reset();setTarget(targetName);setId(p.id);setQuery('');setIndex(Math.max(0,p.operation));setHistory([]);setHistoryReady(false)
+    await loadHistory(p)
+  }
+  async function loadHistory(p:Project){
+    const runs=await api<Run[]>(runsOf(p))
+    if(!Array.isArray(runs)||runs.some(r=>r.projectId!==p.id))throw new Error('Project history unavailable.')
+    setHistory(runs)
+    setHistoryReady(true)
   }
   async function plan(p:Project,at:number,ai:boolean){
     return api<Project>(pathOf(p)+'/plan?operation='+at+'&ai='+ai,'POST')
@@ -106,7 +115,10 @@ function App(){
     })
   }
   function openRun(r:Run){
-    reset();setIndex(r.operation);setSelected(r);setTarget(r.target);setOpened(r.findings.findIndex(f=>f.verdict==='FAIL'))
+    reset();setQuery('');setIndex(r.operation);setSelected(r);setTarget(r.target);setOpened(r.findings.findIndex(f=>f.verdict==='FAIL'))
+  }
+  function inspectCoverage(at:number,status?:number){
+    reset();setQuery('');setIndex(at);setSampleStatus(status);setPanel(status?'Samples':'Contract')
   }
   const rows=run?run.findings.map(f=>f.scenario):cases
   const metrics=run?['PASS','FAIL'].map(v=>run.findings.filter(f=>f.verdict===v).length):[0,0]
@@ -133,11 +145,14 @@ function App(){
         <div><h1>{project.name}</h1><small>API workspace <b>·</b> {project.contract.version.startsWith('2')?'Swagger':'OpenAPI'} {project.contract.version}</small></div>
         <button className="icon" disabled={!!busy} aria-label="Remove project" title="Remove project" onClick={()=>setModal('Remove project')}><Trash2/></button>
       </div>
-      <nav>{['Runner','Samples','Contract','History'].map((p,i)=><button className={active===p?'active':''} key={p}
+      <nav>{['Runner','Samples','Contract','Coverage','History'].map((p,i)=><button className={active===p?'active':''} key={p}
         aria-current={active===p?'page':undefined} disabled={!!busy||(p==='Runner'&&!fixture&&!orders&&!run)}
-        onClick={()=>setPanel(p)}>{[<Activity/>,<FlaskConical/>,<CodeXml/>,<History/>][i]}{p}{p==='History'&&<span>{history.length}</span>}</button>)}</nav>
+        onClick={()=>{setSampleStatus(undefined);setPanel(p)}}>{[<Activity/>,<FlaskConical/>,<CodeXml/>,<ChartNoAxesColumn/>,<History/>][i]}{p}{p==='History'&&<span>{history.length}</span>}</button>)}</nav>
       <fieldset disabled={!!busy}>
-      {panel==='History'?<section className="card history">
+      {(panel==='History'||panel==='Coverage')&&!historyReady?
+        <button onClick={()=>void work('Loading history',()=>loadHistory(project))}>Reload project history</button>:
+        panel==='Coverage'?<CoveragePanel key={id} project={project} history={history} openRun={openRun} inspect={inspectCoverage}/>:
+        panel==='History'?<section className="card history">
         <h2>Run history</h2>
         {!history.length&&<p>Run a test plan to see its results here.</p>}
         {history.map(r=><button key={r.id} onClick={()=>openRun(r)}><Clock3/>{dateLabel(r)}<span>{label(r.target)}</span><strong>{passCount(r)}/{r.findings.length} passed</strong><ArrowUpRight/></button>)}
@@ -146,13 +161,13 @@ function App(){
           <h2>Endpoints <span>{project.contract.operations.length}</span></h2>
           <label className="search"><Search/><input aria-label="Filter endpoints" placeholder="Filter endpoints" value={query} onChange={e=>setQuery(e.target.value)}/></label>
           <div className="ops">{project.contract.operations.map((o,i)=> (o.method+' '+o.path).toLowerCase().includes(query.toLowerCase())&&
-            <button key={i} className={i===index&&!(orders&&active==='Runner')?'picked':''} onClick={()=>{setIndex(i);if(orders&&active==='Runner')setPanel('Contract');setSelected(undefined);setOpened(-1);setReport(undefined)}}>
+            <button key={i} className={i===index&&!(orders&&active==='Runner')?'picked':''} onClick={()=>{setSampleStatus(undefined);setIndex(i);if(orders&&active==='Runner')setPanel('Contract');setSelected(undefined);setOpened(-1);setReport(undefined)}}>
               <em className={o.method}>{o.method}</em><code>{o.path}</code>{o.secured&&<LockKeyhole/>}
             </button>)}</div>
           <div className="policy"><ShieldCheck/><div><strong>Local sandbox</strong><p>{orders?'Every run uses a new temporary Orders API. Select an endpoint to inspect its schema.':'Only approved GETs to the built-in fixture can run.'}</p></div></div>
         </aside>
         <div className="content">
-        {active==='Samples'?<SampleCheck key={id+'-'+index} project={project} index={index} work={work}/>:
+        {active==='Samples'?<SampleCheck key={id+'-'+index} project={project} index={index} initialStatus={sampleStatus} work={work}/>:
         panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:
         orders?<OrderWorkflow key={project.id} project={project} run={run} work={work} record={record} reset={reset}/>:<>
           <section className="card setup">
@@ -220,6 +235,7 @@ function App(){
         <p>Start with the Items API. Run the healthy fixture, then switch to Simulated defect. The missing item will return 200 instead of 404.</p>
         <p>Choose Try CRUD to review and run the built-in Orders demo. Each run uses one temporary order and checks that deletion worked.</p>
         <p>For other operations, open Samples and compare synthetic JSON with a documented response. No request goes to the imported API.</p>
+        <p>Open Coverage to see which documented statuses have completed checks. Select an untested status to try a sample without sending a request.</p>
         <p>Expand a failure to investigate with Qwen. Start local Ollama with cloud disabled on port 11439 first. The template works without a model.</p>
         <button onClick={()=>void work('Loading',()=>create('Items API',sampleFile()))} disabled={!!busy}>Load sample</button>
       </>:project&&<>
