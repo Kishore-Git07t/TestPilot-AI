@@ -29,6 +29,24 @@ public class ExecutionService {
         this.runs = runs;
     }
 
+    Run executeOrders(Project project, OrderPlan plan) {
+        if (!plan.matches(project)) throw new IllegalArgumentException();
+        if (!slot.tryAcquire()) throw new IllegalStateException();
+        try {
+            var run = new Run(UUID.randomUUID(), project.id(), Instant.now(), OrderPlan.TARGET,
+                    project.operation(), OrderRunner.execute(plan));
+            runs.save(run);
+            return run;
+        } catch (IOException failed) {
+            throw new IllegalStateException();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException();
+        } finally {
+            slot.release();
+        }
+    }
+
     public Run execute(Project project, Target target) {
         if (project.scenarios().size() != 2 || target == null) throw new IllegalArgumentException();
         if (!slot.tryAcquire()) throw new IllegalStateException();

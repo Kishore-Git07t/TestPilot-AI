@@ -30,6 +30,51 @@ class WorkspaceTests {
     }
 
     @Test
+    void ordersRequireOneFreshApprovalForTheCurrentDemoAndSession() throws Exception {
+        try (var owner = browser(); var other = browser();
+             var stream = getClass().getResourceAsStream("/contracts/orders.yaml")) {
+            byte[] empty = new byte[0];
+            assertNotNull(stream);
+            var upload = json.readTree(post(owner, "?name=Orders", stream.readAllBytes()).body());
+            assertTrue(upload.get("orderSteps").isEmpty());
+            assertEquals(400, post(owner, "/" + upload.get("id").asString() + "/orders/review", empty).statusCode());
+            var demo = json.readTree(post(owner, "/orders-demo", empty).body());
+            assertEquals(8, demo.get("orderSteps").size());
+            String project = "/" + demo.get("id").asString();
+            String orders = project + "/orders/";
+            assertEquals(404, post(other, orders + "review", empty).statusCode());
+            assertEquals(400, post(owner, project + "/plan?operation=0&ai=false", empty).statusCode());
+            assertEquals(400, post(owner, project + "/runs?target=LOCAL", empty).statusCode());
+            assertEquals(400, post(owner, orders + "confirm", empty).statusCode());
+            assertEquals(400, post(owner, orders + "review?target=other", empty).statusCode());
+            String first = json.readTree(post(owner, orders + "review", empty).body()).get("ticket").asString();
+            assertEquals(200, post(owner, orders + "cancel", ("cancel:" + first).getBytes()).statusCode());
+            assertEquals(400, post(owner, orders + "confirm", ("approve:" + first).getBytes()).statusCode());
+            String ticket = json.readTree(post(owner, orders + "review", empty).body()).get("ticket").asString();
+            byte[] approval = ("approve:" + ticket).getBytes();
+            assertEquals(404, post(other, orders + "confirm", approval).statusCode());
+            assertEquals(400, post(owner, orders + "confirm?method=POST", approval).statusCode());
+            assertEquals(400, post(owner, orders + "confirm", ("approve:" + ticket + "x").getBytes()).statusCode());
+            var response = post(owner, orders + "confirm", approval);
+            assertEquals(200, response.statusCode());
+            assertFalse(response.body().contains(ticket));
+            var run = json.readTree(response.body());
+            assertEquals("LOCAL_ORDERS", run.get("target").asString());
+            var findings = run.get("findings");
+            int[] expected = {201, 200, 200, 200, 200, 200, 204, 404};
+            assertEquals(expected.length, findings.size());
+            for (int i = 0; i < expected.length; i++) {
+                assertEquals(expected[i], findings.get(i).get("actual").intValue());
+                assertEquals("PASS", findings.get(i).get("verdict").asString());
+            }
+            assertEquals("shipped", json.readTree(findings.get(5).get("body").asString()).get("state").asString());
+            assertEquals(400, post(owner, orders + "confirm", approval).statusCode());
+            var history = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/projects" + project + "/runs")).build();
+            assertEquals(1, json.readTree(owner.send(history, HttpResponse.BodyHandlers.ofString()).body()).size());
+        }
+    }
+
+    @Test
     void samplesUseTheContractWithoutRecordingOrEchoingInput() throws Exception {
         try (var owner = browser(); var other = browser();
              var stream = getClass().getResourceAsStream("/contracts/orders.yaml")) {

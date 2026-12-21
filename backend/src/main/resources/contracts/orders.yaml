@@ -1,5 +1,5 @@
 openapi: 3.0.3
-info: {title: Disposable orders, version: '1.0'}
+info: {title: Disposable local orders, version: '1.0'}
 paths:
   /orders:
     post:

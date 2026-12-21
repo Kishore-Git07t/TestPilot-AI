@@ -1,6 +1,8 @@
 package io.github.kishoregit07t.testpilot;
 
 import io.github.kishoregit07t.testpilot.execution.ExecutionService;
+import io.github.kishoregit07t.testpilot.execution.OrderPlan;
+import io.github.kishoregit07t.testpilot.execution.OrderReviews;
 import io.github.kishoregit07t.testpilot.planning.Planner;
 import io.github.kishoregit07t.testpilot.project.PostgresWorkspace;
 import io.github.kishoregit07t.testpilot.spec.ContractParser;
@@ -18,6 +20,28 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DatabaseIT {
+    @Test
+    void savedOrdersRemainReviewableAfterReconnect() throws Exception {
+        assertEquals("disposable", System.getenv("TESTPILOT_DB_TEST"));
+        var env = new StandardEnvironment();
+        var store = new PostgresWorkspace(env);
+        var plan = new OrderPlan(new ContractParser());
+        var demo = store.createOrders(plan);
+        try {
+            var reopened = new PostgresWorkspace(env);
+            var project = reopened.get(demo.id());
+            assertTrue(plan.matches(project));
+            var reviews = new OrderReviews(plan, new ExecutionService(reopened));
+            var run = reviews.confirm(project, "approve:" + reviews.review(project));
+            assertEquals(8, run.findings().size());
+            assertTrue(run.findings().stream().allMatch(f -> f.verdict().equals("PASS")));
+            assertEquals(run, store.get(demo.id(), run.id()));
+        } finally {
+            store.delete(demo.id());
+        }
+        assertTrue(store.list(demo.id()).isEmpty());
+    }
+
     @Test
     void authenticatedWorkspaceSurvivesApplicationRestart() throws Exception {
         assertEquals("disposable", System.getenv("TESTPILOT_DB_TEST"));

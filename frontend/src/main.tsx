@@ -8,6 +8,7 @@ import sample from '../../backend/src/test/resources/contracts/items.yaml?raw'
 import {api,download,label,pathOf,time} from './api'
 import type {Project,Run,Report} from './api'
 import {SampleCheck} from './SampleCheck'
+import {OrderWorkflow} from './OrderWorkflow'
 import './style.css'
 
 const sampleFile = () => new Blob([sample])
@@ -36,7 +37,8 @@ function App(){
   const cases=project?.operation===index ? project.scenarios : []
   const run=selected
   const fixture=project?.fixtureOperation===index
-  const active=panel==='Runner'&&!fixture&&!run?'Samples':panel
+  const orders=!!project?.orderSteps.length
+  const active=panel==='Runner'&&!fixture&&!orders&&!run?'Samples':panel
   const canRun=fixture && cases.some(c=>!c.review)
   const [locked,setLocked]=useState(false)
 
@@ -57,6 +59,13 @@ function App(){
   }
   async function plan(p:Project,at:number,ai:boolean){
     return api<Project>(pathOf(p)+'/plan?operation='+at+'&ai='+ai,'POST')
+  }
+  async function openOrders(){
+    const demo=projects.find(p=>p.orderSteps.length)
+    if(demo)return select(demo)
+    const created=await api<Project>('/orders-demo','POST')
+    setProjects([...projects,created])
+    await select(created)
   }
   async function create(name:string,file:Blob,others=projects){
     if(file.size>262144) throw new Error('Select a contract up to 256 KiB.')
@@ -79,12 +88,15 @@ function App(){
       setProjects(projects.map(p=>p.id===id?next:p));reset()
     })
   }
+  function record(result:Run){
+    reset();setSelected(result);setHistory([result,...history].slice(0,100))
+    setOpened(result.findings.findIndex(f=>f.verdict==='FAIL'))
+  }
   function execute(){
     if(!project)return
     void work('Running',async()=>{
       const result=await api<Run>(runsOf(project)+'?target='+target,'POST')
-      reset();setSelected(result);setHistory([result,...history].slice(0,100))
-      setOpened(result.findings.findIndex(f=>f.verdict==='FAIL'))
+      record(result)
     })
   }
   function explain(i:number){
@@ -107,6 +119,7 @@ function App(){
       </select><ChevronDown/></div>
       <div className="spacer"/>
       <span className="local"><span/>Local only</span>
+      {!orders&&<button className="demo" disabled={!!busy||locked} onClick={()=>void work('Opening Orders demo',openOrders)}>Try CRUD</button>}
       <button className="plain" onClick={()=>setModal('Guide')} aria-label="Guide"><BookOpen/>Guide</button>
       <button disabled={!!busy||locked} onClick={()=>setModal('Import API')}><Plus/>Import API</button>
     </div></header>
@@ -121,7 +134,7 @@ function App(){
         <button className="icon" disabled={!!busy} aria-label="Remove project" title="Remove project" onClick={()=>setModal('Remove project')}><Trash2/></button>
       </div>
       <nav>{['Runner','Samples','Contract','History'].map((p,i)=><button className={active===p?'active':''} key={p}
-        aria-current={active===p?'page':undefined} disabled={!!busy||(p==='Runner'&&!fixture&&!run)}
+        aria-current={active===p?'page':undefined} disabled={!!busy||(p==='Runner'&&!fixture&&!orders&&!run)}
         onClick={()=>setPanel(p)}>{[<Activity/>,<FlaskConical/>,<CodeXml/>,<History/>][i]}{p}{p==='History'&&<span>{history.length}</span>}</button>)}</nav>
       <fieldset disabled={!!busy}>
       {panel==='History'?<section className="card history">
@@ -133,14 +146,15 @@ function App(){
           <h2>Endpoints <span>{project.contract.operations.length}</span></h2>
           <label className="search"><Search/><input aria-label="Filter endpoints" placeholder="Filter endpoints" value={query} onChange={e=>setQuery(e.target.value)}/></label>
           <div className="ops">{project.contract.operations.map((o,i)=> (o.method+' '+o.path).toLowerCase().includes(query.toLowerCase())&&
-            <button key={i} className={i===index?'picked':''} onClick={()=>{setIndex(i);setSelected(undefined);setOpened(-1);setReport(undefined)}}>
-              <em>{o.method}</em><code>{o.path}</code>{o.secured&&<LockKeyhole/>}
+            <button key={i} className={i===index&&!(orders&&active==='Runner')?'picked':''} onClick={()=>{setIndex(i);if(orders&&active==='Runner')setPanel('Contract');setSelected(undefined);setOpened(-1);setReport(undefined)}}>
+              <em className={o.method}>{o.method}</em><code>{o.path}</code>{o.secured&&<LockKeyhole/>}
             </button>)}</div>
-          <div className="policy"><ShieldCheck/><div><strong>Local sandbox</strong><p>Only approved GETs to the built-in fixture can run.</p></div></div>
+          <div className="policy"><ShieldCheck/><div><strong>Local sandbox</strong><p>{orders?'Every run uses a new temporary Orders API. Select an endpoint to inspect its schema.':'Only approved GETs to the built-in fixture can run.'}</p></div></div>
         </aside>
         <div className="content">
         {active==='Samples'?<SampleCheck key={id+'-'+index} project={project} index={index} work={work}/>:
-        panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:<>
+        panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:
+        orders?<OrderWorkflow key={project.id} project={project} run={run} work={work} record={record} reset={reset}/>:<>
           <section className="card setup">
             <div className="route"><em>{op.method}</em><code>{op.path}</code>
               <button className="plain" onClick={()=>setPanel('Contract')}><CodeXml/>Schema</button></div>
@@ -204,6 +218,7 @@ function App(){
         <button className="primary" disabled={!!busy}><FileUp/>Import contract</button>
       </form>:modal==='Guide'?<>
         <p>Start with the Items API. Run the healthy fixture, then switch to Simulated defect. The missing item will return 200 instead of 404.</p>
+        <p>Choose Try CRUD to review and run the built-in Orders demo. Each run uses one temporary order and checks that deletion worked.</p>
         <p>For other operations, open Samples and compare synthetic JSON with a documented response. No request goes to the imported API.</p>
         <p>Expand a failure to investigate with Qwen. Start local Ollama with cloud disabled on port 11439 first. The template works without a model.</p>
         <button onClick={()=>void work('Loading',()=>create('Items API',sampleFile()))} disabled={!!busy}>Load sample</button>

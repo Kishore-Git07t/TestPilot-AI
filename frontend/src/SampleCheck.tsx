@@ -40,7 +40,8 @@ export function SampleCheck({project,index,work}:Props){
     <h2>Check a response sample</h2>
     <p>Compare synthetic data with the contract. Samples stay local and are never saved to history.
       {op.secured?' No credentials are needed.':''}</p>
-    {project.fixtureOperation!==index&&<p className="scope">Sample checks only. The runner cannot send this request.</p>}
+    {project.orderSteps.length>0?<p className="scope">Use Runner for the approved order sequence. Samples never change an order.</p>:
+      project.fixtureOperation!==index&&<p className="scope">Sample checks only. The runner cannot send this request.</p>}
     {!codes.length?<p>No explicit HTTP status is documented for this operation. Add a numeric response code to check a sample.</p>:
       <form onSubmit={event=>{event.preventDefault();compare()}}>
         <div className="sample-fields">

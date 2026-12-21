@@ -1,6 +1,6 @@
 # Progress
 
-Verified through Phase 7 for the local workspace and test-only APIs. See the [Items demo](docs/EVALUATION.md) and [broader evaluation](docs/BROADER-APIS.md) for measured scope.
+Verified through Phase 8 for the local workspace and disposable Orders demo. See the [Items demo](docs/EVALUATION.md) and [broader evaluation](docs/BROADER-APIS.md) for measured scope.
 
 Statuses apply separately to delivery and learning. **Not Started** means no work recorded. **Learning** means studying the concept. **Practiced** means attempted with an example. **Verified** requires reproducible evidence. **Revisit** flags a gap or changed assumption.
 
@@ -23,6 +23,19 @@ Statuses apply separately to delivery and learning. **Not Started** means no wor
 | 7.1–7.3 | Verified | Not Started | 2026-12-20 · Two additional local contracts, 6/6 operations exercised, 11/11 faults detected, 0/12 false alarms and 24/24 guided model proposals replayed. |
 | 7.1 JWT follow-up | Verified | Not Started | 2026-12-20 · 17 HTTP scenarios and two isolation and input checks passed. |
 | 7 dashboard follow-up | Verified | Not Started | 2026-12-20 · Synthetic response checks, dashboard replay and offline package passed. |
+| 8.1–8.3 | Verified | Not Started | 2026-12-20–21 · 79/79 package checks, 3/3 separate database checks and a browser replay of the packaged Orders workflow passed. |
+
+## Phase 8 evidence
+
+- **8.1** Two consecutive disposable servers completed all eight requests each. A ninth send was blocked. The runner rejected a schema-valid response with stale state. The final GET confirmed removal with a documented 404.
+- **8.2** Workspace and runner tests rejected an imported copy, cross-session access, a different project, changed scenarios, extra request fields, cancelled, replaced, expired and replayed approvals. The standard Items endpoint cannot dispatch the Orders sequence.
+- **8.3** Chrome checked cancellation with no new history, two approved runs, reopening history, JSON export, the shipped state, operation details and Samples. The replay covered 1,366 px and 390 px widths. All eight steps passed on each approved run. The exported JSON contained neither the review ticket nor the private fixture header.
+
+On December 20, offline `npm.cmd run build` succeeded in frontend. Backend `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=OrderRunnerTests,WorkspaceTests" test` passed 8/8. The first combined run failed one browser check because it selected three request-body headings. Scoping it to the expanded step fixed the replay. After improving the mobile selector, `.\mvnw.cmd -o -B -ntp "-DargLine=-Xmx320m" "-Dtest=*Tests,DashboardIT" package` passed 79/79 with zero failures, errors or skips. These totals overlap. The existing Mockito agent and JsonAssert deprecation warnings remain.
+
+On December 21, the offline `-Dtest=DatabaseIT` run passed 3/3 using a disposable PostgreSQL 18 cluster. It verified the Orders plan after reconnect, run retrieval and cascading deletion. The temporary cluster was stopped and removed. ZIP inspection confirmed the current dashboard assets, Orders contract and fixture, with the Reports and JWT fixtures excluded. A separate `node frontend/smoke.mjs <port>` replay against the packaged JAR passed and the temporary dashboard stopped. All 45 local Markdown file references resolved.
+
+This phase uses fixed synthetic inputs and one loopback target per run. Live Qwen checks were outside this deterministic workflow. No new dependencies, cloud services or external API targets were used.
 
 ## Phase 7 dashboard follow-up evidence
 

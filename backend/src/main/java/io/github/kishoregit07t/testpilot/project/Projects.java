@@ -1,6 +1,7 @@
 package io.github.kishoregit07t.testpilot.project;
 
 import io.github.kishoregit07t.testpilot.planning.Planner.Scenario;
+import io.github.kishoregit07t.testpilot.execution.OrderPlan;
 import io.github.kishoregit07t.testpilot.spec.Contract;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,7 +18,14 @@ public class Projects {
     private final Map<UUID, Project> entries = new LinkedHashMap<>();
 
     public synchronized Project create(String name, Contract contract) {
-        var project = newProject(name, contract);
+        return insert(newProject(name, contract));
+    }
+
+    public synchronized Project createOrders(OrderPlan plan) {
+        return insert(new Project(UUID.randomUUID(), "Orders demo", plan.contract(), 0, plan.scenarios()));
+    }
+
+    protected Project insert(Project project) {
         if (entries.size() >= 12) throw new IllegalArgumentException();
         entries.put(project.id(), project);
         return project;

@@ -11,10 +11,13 @@ flowchart LR
     P <-->|structured proposals| Q[Local Qwen]
     P -->|reviewed cases| E[ExecutionService]
     E <-->|two bounded GETs| F[Loopback fixture]
+    UI -->|review and approve| O[OrderReviews]
+    O --> E
+    E <-->|eight fixed steps| D[Disposable Orders API]
     E --> A[ResponseCheck]
     A --> R[(Session or PostgreSQL)]
     R --> UI
-    R -->|failed result| I[Investigator]
+    R -->|failed Items result| I[Investigator]
     I <-->|two read-only tools| Q
     I -->|evidence and hypothesis| UI
 ```
@@ -66,9 +69,9 @@ Session mode isolates projects and results by browser session. A local access ke
 
 ExecutionService and the [broader API tests](docs/BROADER-APIS.md) share ResponseCheck for completed HTTP responses. It compares the status with a documented expectation and applies SchemaCheck to strict JSON. With a JSON schema, an empty body, wrong media type, duplicate keys, trailing data or malformed JSON produces a failure. Schema mismatches omit the body from stored findings. A 204 must be empty. A missing schema still permits a status-only verdict. A transport error has no completed response and stays outside this check.
 
-The Orders and Reports routes live under test sources only. LocalApis binds a fresh loopback port, owns an in-memory record and ephemeral reader and guest identities, and stops on close. Its client issues at most 24 sequential calls per instance from a closed list, without redirects or proxies. Connection, request and overall waits are bounded at 2, 3 and 4 seconds respectively. Responses are capped at 4,096 bytes. Only the content type and a boolean indicating a Bearer challenge reach the checks from the response headers.
+The Phase 7 Orders and Reports evaluation server lives under test sources. LocalApis binds a fresh loopback port, owns an in-memory record and ephemeral reader and guest identities, and stops on close. Its client issues at most 24 sequential calls per instance from a closed list, without redirects or proxies. Connection, request and overall waits are bounded at 2, 3 and 4 seconds respectively. Responses are capped at 4,096 bytes. Only the content type and a boolean indicating a Bearer challenge reach the checks from the response headers.
 
-ApiExamples owns the preconditions and labels. BroaderQwenIT sends only fixed scenario descriptions, the HTTP method and documented status numbers to LocalModel. The model cannot choose a host, request body, credential, method or path. Each accepted proposal replays a predeclared example against fresh state. The dashboard and its Planner retain the original two-case Items policy.
+ApiExamples owns the preconditions and labels. BroaderQwenIT sends only fixed scenario descriptions, the HTTP method and documented status numbers to LocalModel. The model cannot choose a host, request body, credential, method or path. Each accepted proposal replays a predeclared example against fresh state. Planner retains the original two-case Items policy.
 
 ### Phase 7.1 JWT verification
 
@@ -81,6 +84,16 @@ The HTTP client records only whether the expected Bearer challenge was present a
 ProjectView derives the fixture operation index from Planner policy and documented statuses without changing the stored project. The index is a display hint. ExecutionService still checks authorization independently. An operation without a runnable fixture opens Samples in the dashboard.
 
 The session-scoped project lookup protects `POST /api/projects/{id}/sample?operation=0&expected=201&actual=201`. Send synthetic UTF-8 JSON as `application/octet-stream` with the local write header. ProjectApi bounds the read to 4,097 bytes so ResponseSamples can reject data over 4,096 bytes. It requires a valid operation, an explicit expected response code and a sample status between 100 and 599. ResponseCheck evaluates the supplied body assuming JSON. The endpoint returns a contract pointer and a verdict without echoing the body. This path has no target client, model or run repository.
+
+## Phase 8 controlled Orders workflow
+
+OrderApi creates a dedicated demo project from the bundled [Orders contract](backend/src/main/resources/contracts/orders.yaml) and the fixed OrderPlan. Importing the same YAML cannot create the server-owned scenarios. The Items planner and investigator cannot edit or investigate this workflow. ProjectView supplies the exact steps for review.
+
+OrderReviews keeps one pending review per session. A new review supersedes the previous one. The dashboard displays the four changes and requests a separate approval. The server rechecks the project ID, catalog and complete plan before consuming the one-use ticket. It expires after two minutes. The service accepts no destination, custom request fields or URL parameters. The local API guard and optional workspace key still apply. These controls assume a trusted user on the local computer.
+
+ExecutionService shares one permit across Items and Orders. Each approved run creates a new loopback OrderFixture with a random port and a private per-run header. The HTTP client disables redirects and proxies, caps response bodies at 4,096 bytes and bounds connection, request and overall wait per step at 2, 3 and 4 seconds. The eight-step sequence runs serially. OrderRunner checks status and schema, compares the stored values to the intended synthetic state and verifies a final 404. A non-pass blocks subsequent steps. Closing the fixture clears its order and shuts down the listener.
+
+Run history stores the project, run ID, start time, LOCAL_ORDERS target and per-step synthetic evidence. History and export exclude review tickets and the private fixture header. Approval is required again for every run. This workflow cannot execute arbitrary CRUD operations.
 
 ## Proposed extensions
 

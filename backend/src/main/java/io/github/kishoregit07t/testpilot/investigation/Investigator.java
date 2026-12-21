@@ -1,6 +1,7 @@
 package io.github.kishoregit07t.testpilot.investigation;
 
 import io.github.kishoregit07t.testpilot.execution.Run;
+import io.github.kishoregit07t.testpilot.execution.OrderPlan;
 import io.github.kishoregit07t.testpilot.planning.LocalModel;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,9 @@ public class Investigator {
     }
 
     public Report investigate(Run run, int index) {
+        if (OrderPlan.TARGET.equals(run.target())) {
+            throw new IllegalArgumentException();
+        }
         if (index < 0 || index >= run.findings().size()) throw new IllegalArgumentException();
         var finding = run.findings().get(index);
         if (!"FAIL".equals(finding.verdict())) throw new IllegalArgumentException();

@@ -34,4 +34,12 @@ Learning checkpoint — explain how the contract, case, observation and verdict 
 
 **Phase 7 dashboard follow-up** makes imported contracts useful without target access. Check synthetic response samples against explicit status codes and JSON schemas. Verify session isolation, input limits, separate run history and mobile layout.
 
+## Phase 8 — Controlled CRUD in the dashboard
+
+| Milestone | Verification |
+| --- | --- |
+| 8.1 Disposable Orders API | Create, replace, patch and delete one synthetic order. Verify stored values after every write, including a final 404. |
+| 8.2 Approval and isolation | Keep imported contracts outside the write path. Reject expired, replayed, changed or cross-session reviews. Bound requests and release the local server. |
+| 8.3 Dashboard and evidence | Exercise review, cancellation, repeated runs, history and JSON export in Chrome at desktop and mobile widths. |
+
 Deferred work in [Project context](PROJECT_CONTEXT.md) requires a separate request.

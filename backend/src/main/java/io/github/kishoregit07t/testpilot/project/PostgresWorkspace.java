@@ -3,7 +3,6 @@ package io.github.kishoregit07t.testpilot.project;
 import io.github.kishoregit07t.testpilot.execution.Run;
 import io.github.kishoregit07t.testpilot.execution.RunRepository;
 import io.github.kishoregit07t.testpilot.planning.Planner.Scenario;
-import io.github.kishoregit07t.testpilot.spec.Contract;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,9 +56,8 @@ public class PostgresWorkspace extends Projects implements RunRepository {
         }
     }
 
-    @Override public synchronized Project create(String name, Contract contract) {
+    @Override protected Project insert(Project project) {
         if (all().size() >= 12) throw new IllegalArgumentException();
-        var project = newProject(name, contract);
         update("INSERT INTO tp_projects(id,data) VALUES (?,?::jsonb)", project.id(), json.writeValueAsString(project));
         return project;
     }

@@ -8,7 +8,7 @@ TestPilot AI turns an OpenAPI contract into structured local test cases, execute
 
 Use the local React dashboard to inspect operations, generate a plan, run it against a controlled items service, investigate failures and export JSON. A fresh workspace loads a sample project. Use only synthetic, credential-free contracts. No billing account or hosted model is required.
 
-**Execution scope** is limited to two GET cases against the built-in items fixture. The **Samples** tab can check synthetic responses for other operations without sending a request to the API. Uploaded server URLs are never used as targets.
+**Execution scope** includes two GET cases against the built-in Items fixture and an explicitly approved [Orders demo](#run-the-orders-demo). The **Samples** tab checks synthetic responses without sending requests to imported APIs. Uploaded server URLs are never used as targets.
 
 The [Phase 7 local test suite](docs/BROADER-APIS.md) runs six additional operations on temporary Orders and Reports services. It tests writes, bearer permissions and malformed responses outside the dashboard. Run it without a database, account or cloud model.
 
@@ -36,9 +36,25 @@ Open [the local workspace](http://127.0.0.1:8080). Start with **Run tests**, swi
 
 With Chrome installed, run `.\mvnw.cmd "-Dtest=DashboardIT" test` from backend after building the frontend. Set `TESTPILOT_LIVE_QWEN=1` in the test session to include local inference.
 
+## Run the Orders demo
+
+1. Choose **Try CRUD** in the dashboard. This creates or reopens the built-in Orders project. Opening it sends no order requests.
+2. Expand any step to inspect its contract reference and request body. Choose **Review & run** to see the four changes together. **Cancel** leaves the order and run history untouched.
+3. Choose **Approve and run** within two minutes. The server creates a temporary local API for this run only. No model, account, database or external service is needed.
+4. Expand a result to inspect the actual response, schema verdict and timing. **History** reopens results and **Export** downloads JSON. **Back to request sequence** lets you start a fresh review.
+
+| Change | Expected status | Next GET must show |
+| --- | --- | --- |
+| POST /orders | 201 | Order 1 with one line |
+| PUT /orders/1 | 200 | Two replacement lines |
+| PATCH /orders/1 | 200 | Both lines preserved and state changed to shipped |
+| DELETE /orders/1 | 204 | 404 because the order is gone |
+
+The runner stops sending requests after a failed step. It closes the temporary API even on failure. The synthetic results remain in project history. The fixed sequence cannot be edited or pointed at a different server.
+
 ## Check a response sample
 
-1. Choose **Import API** and open the [Orders contract](backend/src/test/resources/contracts/orders.yaml). Select **POST /orders**. The dashboard opens **Samples** because this operation cannot run against the Items fixture.
+1. Choose **Import API** and open the [Orders contract](backend/src/main/resources/contracts/orders.yaml). Select **POST /orders**. Importing the contract opens **Samples**. Only the separate **Try CRUD** project can run the sequence.
 2. Choose **201** as the expected status, enter **201** as the sample status and paste `{"id":1,"state":"new","lines":[]}`. Select **Check sample**. The status and schema match.
 3. Change the sample status to **409** to see a status failure. Restore **201** and remove `lines` to see a schema failure. Expand **Expected schema** to inspect the contract.
 
@@ -111,4 +127,4 @@ item-missing expected=404 actual=404 verdict=PASS
 
 The Spring Boot context test checks application startup without opening a port. Separate integration tests start a JDK HTTP server on a temporary port at `127.0.0.1`. They also verify the JSON examples, response limits, blocked requests and listener shutdown. No separately running service is required.
 
-The local parser supports a subset of OpenAPI 3.0/3.1 and Swagger 2.0, including top-level local schema references. External references, YAML aliases, deeply nested documents and oversized inputs are rejected. Only the known items fixture has trusted test data.
+The local parser supports a subset of OpenAPI 3.0/3.1 and Swagger 2.0, including top-level local schema references. External references, YAML aliases, deeply nested documents and oversized inputs are rejected. The Items and Orders fixtures own their synthetic test data.

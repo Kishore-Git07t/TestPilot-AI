@@ -1,6 +1,6 @@
 # Phase 7 · Broader local API testing
 
-The [Orders contract](../backend/src/test/resources/contracts/orders.yaml) and [Reports contract](../backend/src/test/resources/contracts/reports.json) exercise the production contract parser and [response checks](../backend/src/main/java/io/github/kishoregit07t/testpilot/assertion/ResponseCheck.java) over real HTTP on this computer. The tests use their own [temporary server and client](../backend/src/test/java/io/github/kishoregit07t/testpilot/broader/LocalApis.java). They grant no additional dashboard permissions.
+The [Orders contract](../backend/src/main/resources/contracts/orders.yaml) and [Reports contract](../backend/src/test/resources/contracts/reports.json) exercise the production contract parser and [response checks](../backend/src/main/java/io/github/kishoregit07t/testpilot/assertion/ResponseCheck.java) over real HTTP on this computer. The tests use their own [temporary server and client](../backend/src/test/java/io/github/kishoregit07t/testpilot/broader/LocalApis.java). They grant no additional dashboard permissions.
 
 ## What counts as correct
 
@@ -67,4 +67,4 @@ From backend with the cache settings above, run the JWT checks and original API 
 
 ## Limits
 
-The original Phase 7 counts use opaque bearer identities. The separate JWT results cover one synthetic RS256 profile. External identity providers, live key rotation, revocation, other signing algorithms, production traffic and unconstrained test design remain untested. The dashboard still runs only the two built-in Items GET cases. A broader execution policy would require a separate design and approval.
+The original Phase 7 counts use opaque bearer identities. The separate JWT results cover one synthetic RS256 profile. External identity providers, live key rotation, revocation, other signing algorithms, production traffic and unconstrained test design remain untested. Phase 8 adds a separate [approved Orders workflow](../README.md#run-the-orders-demo). Imported contracts still cannot enable writes.
