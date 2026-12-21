@@ -169,7 +169,7 @@ function App(){
         <div className="content">
         {active==='Samples'?<SampleCheck key={id+'-'+index} project={project} index={index} initialStatus={sampleStatus} work={work}/>:
         panel==='Contract'?<section className="card schema"><h2>Operation details</h2><pre>{JSON.stringify(op,null,2)}</pre></section>:
-        orders?<OrderWorkflow key={project.id} project={project} run={run} work={work} record={record} reset={reset}/>:<>
+        orders||run?.target==='LOCAL_ORDERS'?<OrderWorkflow key={project.id} project={project} run={run} work={work} record={record} reset={reset}/>:<>
           <section className="card setup">
             <div className="route"><em>{op.method}</em><code>{op.path}</code>
               <button className="plain" onClick={()=>setPanel('Contract')}><CodeXml/>Schema</button></div>
@@ -233,7 +233,7 @@ function App(){
         <button className="primary" disabled={!!busy}><FileUp/>Import contract</button>
       </form>:modal==='Guide'?<>
         <p>Start with the Items API. Run the healthy fixture, then switch to Simulated defect. The missing item will return 200 instead of 404.</p>
-        <p>Choose Try CRUD to review and run the built-in Orders demo. Each run uses one temporary order and checks that deletion worked.</p>
+        <p>Choose Try CRUD to review the Orders demo. It checks successful changes, invalid and duplicate orders, and writes after deletion. Open Coverage to see all 11 documented responses.</p>
         <p>For other operations, open Samples and compare synthetic JSON with a documented response. No request goes to the imported API.</p>
         <p>Open Coverage to see which documented statuses have completed checks. Select an untested status to try a sample without sending a request.</p>
         <p>Expand a failure to investigate with Qwen. Start local Ollama with cloud disabled on port 11439 first. The template works without a model.</p>

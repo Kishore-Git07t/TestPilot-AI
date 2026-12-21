@@ -61,9 +61,15 @@ final class OrderFixture implements AutoCloseable {
             String path = exchange.getRequestURI().toString();
             String method = exchange.getRequestMethod();
             String body = new String(exchange.getRequestBody().readNBytes(4097), StandardCharsets.UTF_8);
-            if (path.equals("/orders") && method.equals("POST") && order == null && body.equals(OrderPlan.INITIAL)) {
-                order = (ObjectNode) json.readTree(body);
-                reply(exchange, 201, order.toString());
+            if (path.equals("/orders") && method.equals("POST")) {
+                if (!body.equals(OrderPlan.INITIAL) && !body.equals(OrderPlan.REPLACEMENT)) {
+                    reply(exchange, 400, "{\"message\":\"Invalid order\"}");
+                } else if (order != null) {
+                    reply(exchange, 409, "{\"message\":\"Order already exists\"}");
+                } else {
+                    order = (ObjectNode) json.readTree(body);
+                    reply(exchange, 201, order.toString());
+                }
                 return;
             }
             if (!path.equals("/orders/1") || order == null) {

@@ -13,7 +13,7 @@ flowchart LR
     E <-->|two bounded GETs| F[Loopback fixture]
     UI -->|review and approve| O[OrderReviews]
     O --> E
-    E <-->|eight fixed steps| D[Disposable Orders API]
+    E <-->|13 fixed steps| D[Disposable Orders API]
     E --> A[ResponseCheck]
     A --> R[(Session or PostgreSQL)]
     R --> UI
@@ -89,9 +89,9 @@ The session-scoped project lookup protects `POST /api/projects/{id}/sample?opera
 
 OrderApi creates a dedicated demo project from the bundled [Orders contract](backend/src/main/resources/contracts/orders.yaml) and the fixed OrderPlan. Importing the same YAML cannot create the server-owned scenarios. The Items planner and investigator cannot edit or investigate this workflow. ProjectView supplies the exact steps for review.
 
-OrderReviews keeps one pending review per session. A new review supersedes the previous one. The dashboard displays the four changes and requests a separate approval. The server rechecks the project ID, catalog and complete plan before consuming the one-use ticket. It expires after two minutes. The service accepts no destination, custom request fields or URL parameters. The local API guard and optional workspace key still apply. These controls assume a trusted user on the local computer.
+OrderReviews keeps one pending review per session. A new review supersedes the previous one. The dashboard displays all attempted writes and requests a separate approval. The server rechecks the project ID, catalog and complete plan before consuming the one-use ticket. It expires after two minutes. The service accepts no destination, custom request fields or URL parameters. The local API guard and optional workspace key still apply. These controls assume a trusted user on the local computer.
 
-ExecutionService shares one permit across Items and Orders. Each approved run creates a new loopback OrderFixture with a random port and a private per-run header. The HTTP client disables redirects and proxies, caps response bodies at 4,096 bytes and bounds connection, request and overall wait per step at 2, 3 and 4 seconds. The eight-step sequence runs serially. OrderRunner checks status and schema, compares the stored values to the intended synthetic state and verifies a final 404. A non-pass blocks subsequent steps. Closing the fixture clears its order and shuts down the listener.
+ExecutionService shares one permit across Items and Orders. Each approved run creates a new loopback OrderFixture with a random port and a private per-run header. The HTTP client disables redirects and proxies, caps response bodies at 4,096 bytes and bounds connection, request and overall wait per step at 2, 3 and 4 seconds. Steps run serially. OrderRunner checks status and schema, compares the stored values to the intended synthetic state and verifies a final 404. A non-pass blocks subsequent steps. Closing the fixture clears its order and shuts down the listener.
 
 Run history stores the project, run ID, start time, LOCAL_ORDERS target and per-step synthetic evidence. History and export exclude review tickets and the private fixture header. Approval is required again for every run. This workflow cannot execute arbitrary CRUD operations.
 
@@ -102,6 +102,14 @@ The dashboard computes coverage from the project catalog and loaded run history.
 Each distinct expectation counts once. The most recent completed finding supplies the verdict, with the last matching finding taking precedence within a run. A 200 received while testing a 404 counts against the 404 expectation. Failed and unverified results remain visible. Blocked, incomplete, quarantined and unmatched findings, execution errors and synthetic samples cannot fill gaps.
 
 The browser exports only the environment, counts, scope, operation numbers, methods, statuses and verdicts. Coverage introduces no new storage, model calls, target permissions or execution routes.
+
+## Phase 10 Orders error responses
+
+The fixed `orders-v2` plan allows at most 13 requests per approval. Only the specific POST that omits required lines must fail request schema validation. All other request bodies must match. At startup, OrderPlan checks that the bundled contract documents every expected status. OrderRunner uses the expected order stored on each successful write or read step to check state independently of the step number.
+
+The fixture rejects the incomplete POST with 400. A valid create follows. A second valid POST uses the same ID with different lines and must return 409. The next GET must still match the original order. After deletion, PUT, PATCH, DELETE and a final GET must return 404. ResponseCheck verifies each expected error against the documented status and Error schema. These results count toward coverage only when the runner receives a response.
+
+Saved `orders-v1` projects retain their original history. Their scenarios cannot authorize the longer plan. The dashboard renders earlier findings from their recorded scenarios and opens the current demo as a separate project through **Try CRUD**.
 
 ## Proposed extensions
 

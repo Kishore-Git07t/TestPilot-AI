@@ -39,7 +39,7 @@ class WorkspaceTests {
             assertTrue(upload.get("orderSteps").isEmpty());
             assertEquals(400, post(owner, "/" + upload.get("id").asString() + "/orders/review", empty).statusCode());
             var demo = json.readTree(post(owner, "/orders-demo", empty).body());
-            assertEquals(8, demo.get("orderSteps").size());
+            assertEquals(13, demo.get("orderSteps").size());
             String project = "/" + demo.get("id").asString();
             String orders = project + "/orders/";
             assertEquals(404, post(other, orders + "review", empty).statusCode());
@@ -61,13 +61,24 @@ class WorkspaceTests {
             var run = json.readTree(response.body());
             assertEquals("LOCAL_ORDERS", run.get("target").asString());
             var findings = run.get("findings");
-            int[] expected = {201, 200, 200, 200, 200, 200, 204, 404};
+            int[] expected = {400, 201, 409, 200, 200, 200, 200, 200, 204, 404, 404, 404, 404};
             assertEquals(expected.length, findings.size());
             for (int i = 0; i < expected.length; i++) {
-                assertEquals(expected[i], findings.get(i).get("actual").intValue());
-                assertEquals("PASS", findings.get(i).get("verdict").asString());
+                var finding = findings.get(i);
+                var reviewed = demo.get("orderSteps").get(i);
+                assertEquals(expected[i], reviewed.get("expected").intValue());
+                assertEquals(demo.get("scenarios").get(i), finding.get("scenario"));
+                assertEquals(expected[i], finding.get("actual").intValue());
+                assertEquals("PASS", finding.get("verdict").asString());
+                assertEquals(expected[i] == 204 ? "NOT_DOCUMENTED" : "MATCH", finding.get("schema").asString());
+                if (expected[i] >= 400) {
+                    var error = json.readTree(finding.get("body").asString());
+                    assertEquals(1, error.size());
+                    assertTrue(error.get("message").isString());
+                }
             }
-            assertEquals("shipped", json.readTree(findings.get(5).get("body").asString()).get("state").asString());
+            assertEquals(findings.get(1).get("body"), findings.get(3).get("body"));
+            assertEquals("shipped", json.readTree(findings.get(7).get("body").asString()).get("state").asString());
             assertEquals(400, post(owner, orders + "confirm", approval).statusCode());
             var history = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/projects" + project + "/runs")).build();
             assertEquals(1, json.readTree(owner.send(history, HttpResponse.BodyHandlers.ofString()).body()).size());

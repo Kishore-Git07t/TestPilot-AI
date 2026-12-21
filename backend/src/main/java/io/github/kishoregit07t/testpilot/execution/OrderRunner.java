@@ -39,12 +39,7 @@ final class OrderRunner {
     static Finding check(OrderPlan plan, int index, int status, String media, String body, long micros) {
         var step = OrderPlan.STEPS.get(index);
         var check = ResponseCheck.evaluate(plan.operation(step), step.expected(), status, media, body);
-        String expectedBody = switch (index) {
-            case 0, 1 -> OrderPlan.INITIAL;
-            case 2, 3 -> OrderPlan.REPLACEMENT;
-            case 4, 5 -> OrderPlan.SHIPPED;
-            default -> null;
-        };
+        String expectedBody = step.expectedOrder();
         if ("PASS".equals(check.verdict()) && expectedBody != null) {
             boolean matches = JSON.readTree(expectedBody).equals(JSON.readTree(body));
             check = new ResponseCheck(check.schema(), matches ? "PASS" : "FAIL",

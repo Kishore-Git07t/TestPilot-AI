@@ -50,4 +50,12 @@ Learning checkpoint — explain how the contract, case, observation and verdict 
 | 9.2 Explore coverage | Filter by environment or untested responses, reopen run evidence and try a synthetic sample for a gap. Handle missing history without showing misleading totals. |
 | 9.3 Export and verify | Check the summary for sensitive data and replay the dashboard at desktop and mobile widths. |
 
+## Phase 10 — Complete local Orders response coverage
+
+| Milestone | Verification |
+| --- | --- |
+| 10.1 Invalid and duplicate orders | Verify POST 400 for missing lines and 409 for a duplicate ID. Confirm the valid order keeps its original lines. |
+| 10.2 Writes after deletion | Verify PUT, PATCH and DELETE each return 404 with the documented JSON error. Confirm the order remains absent. |
+| 10.3 Review and evidence | Check approval, cancellation, history, export, saved runs and the 13-request limit. Verify all 11 documented responses across five operations in the dashboard. |
+
 Deferred work in [Project context](PROJECT_CONTEXT.md) requires a separate request.

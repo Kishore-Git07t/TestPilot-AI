@@ -1,5 +1,6 @@
 package io.github.kishoregit07t.testpilot.execution;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.kishoregit07t.testpilot.assertion.SchemaCheck;
 import io.github.kishoregit07t.testpilot.planning.Planner.Scenario;
 import io.github.kishoregit07t.testpilot.project.Projects.Project;
@@ -22,16 +23,29 @@ public final class OrderPlan {
             {"state":"shipped"}""";
     static final String SHIPPED = REPLACEMENT.replace("\"new\"", "\"shipped\"");
 
-    public record Step(String title, String method, String path, String body, int expected) {}
+    public record Step(String title, String method, String path, String body, int expected,
+                       @JsonIgnore String expectedOrder) {
+        Step(String title, String method, String path, String body, int expected) {
+            this(title, method, path, body, expected, null);
+        }
+    }
     private static final String ITEM = "/orders/1";
+    private static final Step MISSING_LINES = new Step("Reject missing lines", "POST", "/orders",
+            """
+            {"id":1,"state":"new"}""", 400);
     public static final List<Step> STEPS = List.of(
-            new Step("Create order", "POST", "/orders", INITIAL, 201),
-            new Step("Read new order", "GET", ITEM, "", 200),
-            new Step("Replace order lines", "PUT", ITEM, REPLACEMENT, 200),
-            new Step("Verify replacement", "GET", ITEM, "", 200),
-            new Step("Mark as shipped", "PATCH", ITEM, PATCH, 200),
-            new Step("Verify shipment", "GET", ITEM, "", 200),
+            MISSING_LINES,
+            new Step("Create order", "POST", "/orders", INITIAL, 201, INITIAL),
+            new Step("Reject duplicate ID", "POST", "/orders", REPLACEMENT, 409),
+            new Step("Verify original lines", "GET", ITEM, "", 200, INITIAL),
+            new Step("Replace order lines", "PUT", ITEM, REPLACEMENT, 200, REPLACEMENT),
+            new Step("Verify replacement", "GET", ITEM, "", 200, REPLACEMENT),
+            new Step("Mark as shipped", "PATCH", ITEM, PATCH, 200, SHIPPED),
+            new Step("Verify shipment", "GET", ITEM, "", 200, SHIPPED),
             new Step("Delete order", "DELETE", ITEM, "", 204),
+            new Step("Reject replacement after deletion", "PUT", ITEM, REPLACEMENT, 404),
+            new Step("Reject patch after deletion", "PATCH", ITEM, PATCH, 404),
+            new Step("Reject repeated deletion", "DELETE", ITEM, "", 404),
             new Step("Confirm removal", "GET", ITEM, "", 404));
 
     private final Contract contract;
@@ -45,13 +59,15 @@ public final class OrderPlan {
         var json = new JsonMapper();
         scenarios = STEPS.stream().map(step -> {
             var op = operation(step);
+            // Only this fixed missing-lines example must violate the request schema.
+            var required = step == MISSING_LINES ? SchemaCheck.Result.MISMATCH : SchemaCheck.Result.MATCH;
             if (op.secured() || !op.responses().containsKey(step.expected())
                     || (step.body().isEmpty() ? !op.requestSchema().isNull()
-                    : SchemaCheck.check(op.requestSchema(), json.readTree(step.body())) != SchemaCheck.Result.MATCH)) {
+                    : SchemaCheck.check(op.requestSchema(), json.readTree(step.body())) != required)) {
                 throw new IllegalStateException("Orders plan does not match the bundled contract");
             }
             return new Scenario(step.method() + " " + step.path(), 1, step.expected(),
-                    op.source(step.expected()), "orders-v1", "");
+                    op.source(step.expected()), "orders-v2", "");
         }).toList();
     }
 

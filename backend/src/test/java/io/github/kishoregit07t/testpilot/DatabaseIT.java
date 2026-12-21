@@ -33,7 +33,7 @@ class DatabaseIT {
             assertTrue(plan.matches(project));
             var reviews = new OrderReviews(plan, new ExecutionService(reopened));
             var run = reviews.confirm(project, "approve:" + reviews.review(project));
-            assertEquals(8, run.findings().size());
+            assertEquals(13, run.findings().size());
             assertTrue(run.findings().stream().allMatch(f -> f.verdict().equals("PASS")));
             assertEquals(run, store.get(demo.id(), run.id()));
         } finally {

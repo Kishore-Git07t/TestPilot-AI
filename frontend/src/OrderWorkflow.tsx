@@ -15,7 +15,12 @@ export function OrderWorkflow({project,run,work,record,reset}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const ticket=useRef('')
   const path=pathOf(project)+'/orders/'
-  const steps=project.orderSteps
+  // An older stored plan can still supply evidence, but cannot authorize new requests.
+  const archived=!!run&&!project.orderSteps.length
+  const steps=archived?run.findings.map(({scenario})=>{
+    const [method,path]=scenario.category.split(' ')
+    return {method,path,title:scenario.category,body:'',expected:scenario.expected}
+  }):project.orderSteps
   const passed=run?.findings.filter(f=>f.verdict==='PASS').length
 
   function review(){
@@ -55,7 +60,8 @@ export function OrderWorkflow({project,run,work,record,reset}:Props){
       {run?<div className="order-outcome">
         <strong className={passed===steps.length?'ok':'bad'}>{passed} of {steps.length} passed</strong>
         <small>{time(run)} · Temporary server closed</small>
-      </div>:<p>Create order #1, replace its lines, mark it as shipped and delete it. Read each change back to verify the stored data.</p>}
+      </div>:<p>Create, replace, ship and delete order #1. Five additional checks verify that the API rejects missing lines, duplicate IDs and changes after deletion.</p>}
+      {archived&&<p>Saved run from an earlier plan. Choose Try CRUD to open the current demo.</p>}
     </section>
     <section className="card results orders" key={run?.id??'plan'}>
       <div className="resulthead"><h2>{run?'Run results':'Request sequence'} <span>{steps.length}</span></h2>
@@ -73,7 +79,7 @@ export function OrderWorkflow({project,run,work,record,reset}:Props){
           </summary>
           <div className="detail">
             <p>{finding?.reason??'Contract reference'}</p>
-            <code>{project.scenarios[i].source}</code>
+            <code>{(finding?.scenario??project.scenarios[i]).source}</code>
             {step.body&&<><h3>Request body</h3><pre>{step.body}</pre></>}
             {finding&&<>
               <p>Schema {finding.schema} · {(finding.micros/1000).toFixed(2)} ms</p>
@@ -82,19 +88,23 @@ export function OrderWorkflow({project,run,work,record,reset}:Props){
           </div>
         </details>
       })}
-      {run&&<button className="plain" onClick={reset}>Back to request sequence</button>}
+      {run&&<button className="plain" onClick={reset}>{archived?'Back to project':'Back to request sequence'}</button>}
     </section>
     <dialog className="order-review" ref={dialog} aria-labelledby="review-title"
       onCancel={event=>{event.preventDefault();decide(false)}}>
       <div className="card form">
         <h2 id="review-title"><ShieldCheck/> Approve one local run?</h2>
-        <p>These requests will change and delete synthetic order #1 on a fresh local server. The server shuts down after the run. No external API is contacted.</p>
+        <p>{steps.length} requests on a fresh local server. Four change order #1, five should be rejected and four read it back. The server closes after the run.</p>
         {steps.filter(step=>step.method!=='GET').map(step=>
-          <div className="order-write" key={step.method}>
-            <em className={step.method}>{step.method}</em> <code>{step.path}</code>
-            {step.body&&<code>{step.body}</code>}
-          </div>)}
-        <p>Four GET requests verify the changes. Approval expires in two minutes.</p>
+          <details className="order-write" key={step.title}>
+            <summary>
+              <em className={step.method}>{step.method}</em>
+              <span>{step.title}<code>{step.path}</code></span>
+              <code>→ {step.expected}</code><ChevronDown/>
+            </summary>
+            {step.body?<pre>{step.body}</pre>:<small>No request body</small>}
+          </details>)}
+        <p>Expand a request to review its body. Approval expires in two minutes.</p>
         <div className="actions">
           <button onClick={()=>decide(false)}>Cancel</button>
           <button className="primary" onClick={()=>decide(true)}>Approve and run</button>

@@ -39,24 +39,27 @@ With Chrome installed, run `.\mvnw.cmd "-Dtest=DashboardIT" test` from backend a
 ## Run the Orders demo
 
 1. Choose **Try CRUD** in the dashboard. This creates or reopens the built-in Orders project. Opening it sends no order requests.
-2. Expand any step to inspect its contract reference and request body. Choose **Review & run** to see the four changes together. **Cancel** leaves the order and run history untouched.
+2. Expand any step to inspect its contract reference and request body. Choose **Review & run** to see four changes and five requests that should be rejected. Expand a row in the review to inspect its body. **Cancel** leaves the order and run history untouched.
 3. Choose **Approve and run** within two minutes. The server creates a temporary local API for this run only. No model, account, database or external service is needed.
 4. Expand a result to inspect the actual response, schema verdict and timing. **History** reopens results and **Export** downloads JSON. **Back to request sequence** lets you start a fresh review.
 
-| Change | Expected status | Next GET must show |
+| Request | Expected status | What this checks |
 | --- | --- | --- |
-| POST /orders | 201 | Order 1 with one line |
-| PUT /orders/1 | 200 | Two replacement lines |
-| PATCH /orders/1 | 200 | Both lines preserved and state changed to shipped |
-| DELETE /orders/1 | 204 | 404 because the order is gone |
+| POST /orders without lines | 400 | The invalid request leaves the ID available |
+| POST /orders | 201 | Order 1 has one line |
+| POST /orders with the same ID and different lines | 409 | A GET still returns the original line |
+| PUT /orders/1 | 200 | A GET shows both replacement lines |
+| PATCH /orders/1 | 200 | A GET shows both lines and the shipped state |
+| DELETE /orders/1 | 204 | The server returns an empty body |
+| PUT, PATCH and DELETE /orders/1 after deletion | 404 each | All three reject the missing order. A final GET also returns 404 |
 
-The runner stops sending requests after a failed step. It closes the temporary API even on failure. The synthetic results remain in project history. The fixed sequence cannot be edited or pointed at a different server.
+Each expected error must have the documented JSON body with a string `message`. The runner stops sending requests after a failed step. It closes the temporary API even on failure. The synthetic results remain in project history. The fixed sequence cannot be edited or pointed at a different server. If you have a saved eight-step demo, you can still view its history. Choose **Try CRUD** to open the new plan in a separate project.
 
 ## Find gaps in API coverage
 
-After an Orders run, open **Coverage**. The eight steps exercise **5 of 5 operations** and check **6 of 11 documented responses**. Three reads expect the same 200 response, so they count once. Running the same sequence again leaves five gaps.
+After a successful Orders run, open **Coverage**. The 13 steps exercise **5 of 5 operations** and check **11 of 11 documented responses**. Three reads expect the same 200 response, so they count once. This covers every listed operation and status in the local demo. Other inputs and deployments may behave differently.
 
-1. Choose **Untested only** to find those gaps. Select **409** under **POST /orders**, then **Try sample**. This opens Samples with the expected status selected. A synthetic sample never increases coverage.
+1. Choose **Untested only**. The completed demo has no gaps. To explore an untested case, import a separate copy of the [Orders contract](backend/src/main/resources/contracts/orders.yaml), open **Coverage**, select **409** under **POST /orders**, then **Try sample**. A synthetic sample never increases coverage.
 2. Clear the filter and select a checked status to **Open run**. In the Items project, switch between **Healthy fixture** and **Simulated defect** to compare results. A failed check counts toward coverage of the expected status. The latest completed result shows whether it passed.
 3. **Export summary** downloads all operations for the selected environment, even when the list shows only gaps. Match the operation numbers to the dashboard. The file omits paths, project names, IDs and request and response bodies.
 
